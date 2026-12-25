@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOCIAL CLUB SPENSASI by Pak Wisnu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js untuk Musik Latar & Efek Suara (Tanpa File Eksternal) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#0EA5E9',
+                        accent: '#F59E0B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Header / Top Bar -->
+    <header class="w-full bg-white/80 backdrop-blur-md border-b border-indigo-100 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 leading-tight text-sm sm:text-base">SOCIAL CLUB SPENSASI</h1>
+                    <p class="text-xs text-slate-500 font-medium">by Pak Wisnu • Simulasi OSN IPS SMP</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Info Siswa (Muncul setelah login) -->
+                <div id="studentBadge" class="hidden sm:flex items-center gap-2 bg-indigo-50 px-3 py-1.5 rounded-full border border-indigo-100 text-xs font-semibold text-indigo-700">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <span id="badgeName">-</span>
+                    <span class="text-indigo-300">|</span>
+                    <span id="badgeClass">-</span>
+                </div>
+
+                <!-- Tombol Musik -->
+                <div class="flex items-center gap-1.5">
+                    <select id="musicThemeSelect" onchange="changeMusicTheme()" class="hidden sm:block text-xs font-semibold px-2.5 py-1.5 rounded-full border border-slate-200 bg-white text-slate-600 outline-none focus:border-indigo-400 cursor-pointer">
+                        <option value="classic">Akustik Santai</option>
+                        <option value="tulus">Nuansa Tulus (Hangat)</option>
+                        <option value="hindia">Nuansa Hindia (Indie)</option>
+                    </select>
+                    <button id="musicToggleBtn" onclick="toggleMusic()" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all shadow-sm bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                        <i id="musicIcon" class="fa-solid fa-volume-xmark"></i>
+                        <span class="hidden sm:inline" id="musicText">Musik Off</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+
+        <!-- 1. HALAMAN LOGIN & KONFIGURASI -->
+        <section id="loginSection" class="w-full max-w-2xl glass-card rounded-3xl shadow-xl p-6 sm:p-10 fade-in">
+            <div class="text-center mb-6">
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold tracking-wide uppercase mb-3">OSN IPS SMP • Persiapan Juara 2026</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1">SOCIAL CLUB SPENSASI</h2>
+                <p class="text-sm font-bold text-indigo-600 mb-3">by Pak Wisnu</p>
+
+                <!-- Ilustrasi SVG Guru dan Siswa -->
+                <div class="flex justify-center my-4">
+                    <svg class="w-64 sm:w-72 h-auto drop-shadow-sm" viewBox="0 0 320 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Guru dan Siswa">
+                        <!-- Latar Belakang Lingkaran -->
+                        <circle cx="160" cy="70" r="62" fill="#E0E7FF" opacity="0.6"/>
+                        <rect x="20" y="122" width="280" height="8" rx="4" fill="#CBD5E1"/>
+
+                        <!-- Papan Tulis Mini -->
+                        <rect x="115" y="25" width="90" height="58" rx="6" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+                        <text x="160" y="48" text-anchor="middle" fill="#38BDF8" font-family="Inter, sans-serif" font-size="9" font-weight="bold">OSN IPS</text>
+                        <text x="160" y="61" text-anchor="middle" fill="#FDE047" font-family="Inter, sans-serif" font-size="8" font-weight="bold">SPENSASI</text>
+                        <line x1="130" y1="70" x2="190" y2="70" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round"/>
+
+                        <!-- Sosok Guru (Kiri) -->
+                        <g>
+                            <!-- Badan -->
+                            <path d="M52 122C52 100 65 88 80 88C95 88 108 100 108 122H52Z" fill="#4F46E5"/>
+                            <path d="M74 88L80 106L86 88H74Z" fill="#FFFFFF"/>
+                            <path d="M79 92L80 108L81 92Z" fill="#F59E0B"/>
+                            <!-- Kepala -->
+                            <circle cx="80" cy="68" r="18" fill="#FDBA74"/>
+                            <!-- Rambut -->
+                            <path d="M62 66C62 54 70 46 80 46C90 46 98 54 98 66C95 58 88 55 80 55C72 55 65 58 62 66Z" fill="#1E293B"/>
+                            <!-- Kacamata -->
+                            <circle cx="73" cy="68" r="4.5" stroke="#1E293B" stroke-width="1.5" fill="none"/>
+                            <circle cx="87" cy="68" r="4.5" stroke="#1E293B" stroke-width="1.5" fill="none"/>
+                            <line x1="77.5" y1="68" x2="82.5" y2="68" stroke="#1E293B" stroke-width="1.5"/>
+                            <!-- Senyum -->
+                            <path d="M75 76C77 79 83 79 85 76" stroke="#7C2D12" stroke-width="1.8" stroke-linecap="round"/>
+                            <!-- Tangan Menunjuk Papan -->
+                            <path d="M100 96L120 74" stroke="#4F46E5" stroke-width="7" stroke-linecap="round"/>
+                            <circle cx="121" cy="73" r="4" fill="#FDBA74"/>
+                        </g>
+
+                        <!-- Sosok Siswa 1 (Kanan Depan) -->
+                        <g>
+                            <!-- Badan -->
+                            <path d="M210 122C210 104 221 94 234 94C247 94 258 104 258 122H210Z" fill="#0EA5E9"/>
+                            <path d="M227 94L234 106L241 94H227Z" fill="#FFFFFF"/>
+                            <!-- Kepala -->
+                            <circle cx="234" cy="76" r="15" fill="#FED7AA"/>
+                            <!-- Rambut / Topi SMP -->
+                            <path d="M219 74C219 63 226 57 234 57C242 57 249 63 249 74C245 68 240 66 234 66C228 66 223 68 219 74Z" fill="#334155"/>
+                            <!-- Mata & Senyum -->
+                            <circle cx="229" cy="76" r="1.8" fill="#1E293B"/>
+                            <circle cx="239" cy="76" r="1.8" fill="#1E293B"/>
+                            <path d="M230 82C232 84.5 236 84.5 238 82" stroke="#7C2D12" stroke-width="1.5" stroke-linecap="round"/>
+                            <!-- Buku -->
+                            <rect x="200" y="102" width="18" height="14" rx="2" fill="#F59E0B" transform="rotate(-12 200 102)"/>
+                        </g>
+
+                        <!-- Sosok Siswa 2 (Kanan Belakang) -->
+                        <g>
+                            <!-- Badan -->
+                            <path d="M254 122C254 107 263 98 274 98C285 98 294 107 294 122H254Z" fill="#10B981"/>
+                            <!-- Kepala & Hijab/Rambut -->
+                            <circle cx="274" cy="82" r="13" fill="#FDBA74"/>
+                            <path d="M261 82C261 73 267 67 274 67C281 67 287 73 287 82C287 90 283 96 274 96C265 96 261 90 261 82Z" fill="#FFFFFF" opacity="0.95"/>
+                            <circle cx="274" cy="82" r="10.5" fill="#FDBA74"/>
+                            <circle cx="270.5" cy="82" r="1.5" fill="#1E293B"/>
+                            <circle cx="277.5" cy="82" r="1.5" fill="#1E293B"/>
+                            <path d="M271 87C272.5 89 275.5 89 277 87" stroke="#7C2D12" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <p class="text-slate-600 text-sm sm:text-base">Uji pemahamanmu di bidang Sejarah, Ekonomi, Geografi, dan Sosiologi. Masing-masing rumpun terdiri dari <strong>50 soal</strong> (2 poin/soal) yang seluruhnya dapat diakses.</p>
+            </div>
+
+            <form id="startForm" onsubmit="handleStart(event)" class="space-y-6">
+                <!-- Input Nama & Kelas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap Siswa</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400"></i>
+                            <input type="text" id="studentName" required placeholder="Contoh: Budi Santoso" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white/90 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-school absolute left-3.5 top-3.5 text-slate-400"></i>
+                            <select id="studentClass" required class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white/90 text-sm">
+                                <option value="">Pilih Kelas...</option>
+                                <option value="VII (Tujuh)">Kelas VII (Tujuh)</option>
+                                <option value="VIII (Delapan)">Kelas VIII (Delapan)</option>
+                                <option value="IX (Sembilan)">Kelas IX (Sembilan)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pilihan Level Kesulitan -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Pilih Level Kesulitan</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="difficulty" value="easy" class="peer sr-only" checked>
+                            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center transition hover:bg-slate-50">
+                                <div class="text-emerald-600 text-lg mb-1"><i class="fa-solid fa-seedling"></i></div>
+                                <div class="font-bold text-sm text-slate-800">Easy</div>
+                                <div class="text-[11px] text-slate-500">Dasar & Konsep</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="difficulty" value="medium" class="peer sr-only">
+                            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center transition hover:bg-slate-50">
+                                <div class="text-amber-600 text-lg mb-1"><i class="fa-solid fa-fire"></i></div>
+                                <div class="font-bold text-sm text-slate-800">Medium</div>
+                                <div class="text-[11px] text-slate-500">Aplikasi & Analisis</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="difficulty" value="hard" class="peer sr-only">
+                            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center transition hover:bg-slate-50">
+                                <div class="text-rose-600 text-lg mb-1"><i class="fa-solid fa-trophy"></i></div>
+                                <div class="font-bold text-sm text-slate-800">Hard</div>
+                                <div class="text-[11px] text-slate-500">HOTS Olimpiade</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pilihan Rumpun IPS -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Pilih Rumpun IPS (50 Soal)</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="category" value="sejarah" class="peer sr-only" checked>
+                            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 text-center transition hover:bg-slate-50">
+                                <div class="text-amber-700 text-xl mb-1"><i class="fa-solid fa-landmark"></i></div>
+                                <div class="font-bold text-sm">Sejarah</div>
+                                <div class="text-[10px] text-slate-500">50 Soal</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="category" value="ekonomi" class="peer sr-only">
+                            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 text-center transition hover:bg-slate-50">
+                                <div class="text-emerald-700 text-xl mb-1"><i class="fa-solid fa-chart-line"></i></div>
+                                <div class="font-bold text-sm">Ekonomi</div>
+                                <div class="text-[10px] text-slate-500">50 Soal</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="category" value="geografi" class="peer sr-only">
+                            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 text-center transition hover:bg-slate-50">
+                                <div class="text-sky-600 text-xl mb-1"><i class="fa-solid fa-earth-asia"></i></div>
+                                <div class="font-bold text-sm">Geografi</div>
+                                <div class="text-[10px] text-slate-500">50 Soal</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="category" value="sosiologi" class="peer sr-only">
+                            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 text-center transition hover:bg-slate-50">
+                                <div class="text-purple-600 text-xl mb-1"><i class="fa-solid fa-users"></i></div>
+                                <div class="font-bold text-sm">Sosiologi</div>
+                                <div class="text-[10px] text-slate-500">50 Soal</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white font-bold text-base shadow-lg shadow-indigo-200 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span>Mulai Mengerjakan</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- 2. HALAMAN KUIS -->
+        <section id="quizSection" class="hidden w-full max-w-4xl fade-in">
+            <!-- Bar Info Kuis -->
+            <div class="glass-card rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <span id="quizCategoryBadge" class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs uppercase tracking-wider">Sejarah</span>
+                    <span id="quizDifficultyBadge" class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-xs uppercase tracking-wider">Easy</span>
+                </div>
+                <div class="flex items-center gap-4 text-sm font-semibold text-slate-600">
+                    <div><i class="fa-regular fa-clock text-indigo-500 mr-1"></i> <span id="timerDisplay">00:00</span></div>
+                    <div class="bg-slate-100 px-3 py-1 rounded-lg text-slate-800">
+                        Soal <span id="currentQuestionNum" class="text-indigo-600 font-bold">1</span> / 50
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-5 overflow-hidden">
+                <div id="progressBar" class="bg-gradient-to-r from-indigo-500 to-sky-500 h-2.5 rounded-full transition-all duration-300" style="width: 2%"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+                <!-- Area Soal -->
+                <div class="lg:col-span-3 glass-card rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col justify-between min-h-[420px]">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Poin: 2</span>
+                            <span id="questionLevelTag" class="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-500">Level: Easy</span>
+                        </div>
+                        <h3 id="questionText" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed mb-6">
+                            Memuat pertanyaan...
+                        </h3>
+
+                        <!-- Pilihan Jawaban -->
+                        <div id="optionsContainer" class="space-y-3">
+                            <!-- Options injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Navigasi Bawah -->
+                    <div class="flex items-center justify-between mt-8 pt-4 border-t border-slate-100">
+                        <button onclick="prevQuestion()" id="prevBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
+                            <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+                        </button>
+
+                        <button onclick="confirmFinish()" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-flag-checkered"></i> Selesai
+                        </button>
+
+                        <button onclick="nextQuestion()" id="nextBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition flex items-center gap-2">
+                            Berikutnya <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigasi Nomor Soal (Sidebar) -->
+                <div class="glass-card rounded-3xl p-5 shadow-lg h-fit">
+                    <h4 class="font-bold text-sm text-slate-800 mb-3 flex items-center justify-between">
+                        <span>Navigasi Soal</span>
+                        <span class="text-xs font-normal text-slate-500" id="answeredCount">0/50</span>
+                    </h4>
+                    <div id="questionPalette" class="grid grid-cols-5 gap-1.5 max-h-[340px] overflow-y-auto pr-1">
+                        <!-- Palette numbers injected by JS -->
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-3 text-[11px] text-slate-500">
+                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> Terjawab</div>
+                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. HALAMAN HASIL & PEMBAHASAN -->
+        <section id="resultSection" class="hidden w-full max-w-4xl fade-in space-y-6">
+            <!-- Ringkasan Nilai -->
+            <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl text-center">
+                <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center text-white text-3xl shadow-lg mb-4">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Hasil Simulasi SOCIAL CLUB SPENSASI</h2>
+                <p class="text-slate-600 mt-1" id="resultStudentInfo">Budi Santoso • Kelas IX</p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 max-w-2xl mx-auto">
+                    <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-2xl">
+                        <div class="text-xs text-indigo-600 font-bold uppercase">Skor Akhir</div>
+                        <div class="text-3xl font-black text-indigo-700 mt-1" id="finalScore">0</div>
+                        <div class="text-[11px] text-indigo-400">dari 100</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl">
+                        <div class="text-xs text-emerald-600 font-bold uppercase">Benar</div>
+                        <div class="text-3xl font-black text-emerald-700 mt-1" id="correctCount">0</div>
+                        <div class="text-[11px] text-emerald-500">× 2 Poin</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl">
+                        <div class="text-xs text-rose-600 font-bold uppercase">Salah</div>
+                        <div class="text-3xl font-black text-rose-700 mt-1" id="wrongCount">0</div>
+                        <div class="text-[11px] text-rose-400">soal</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
+                        <div class="text-xs text-slate-500 font-bold uppercase">Kosong</div>
+                        <div class="text-3xl font-black text-slate-700 mt-1" id="emptyCount">0</div>
+                        <div class="text-[11px] text-slate-400">soal</div>
+                    </div>
+                </div>
+
+                <div id="resultFeedback" class="mt-6 inline-block px-5 py-2.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800">
+                    Predikat: -
+                </div>
+
+                <div class="mt-8 flex flex-wrap justify-center gap-3">
+                    <button onclick="resetApp()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Pilih Rumpun / Level Lain
+                    </button>
+                    <button onclick="window.scrollTo({top: document.getElementById('discussionContainer').offsetTop - 80, behavior: 'smooth'})" class="px-6 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> Lihat Pembahasan Lengkap
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daftar Pembahasan -->
+            <div id="discussionContainer" class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl">
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Pembahasan Soal</h3>
+                        <p class="text-sm text-slate-500">Pelajari kembali jawaban yang benar beserta penjelasannya.</p>
+                    </div>
+                    <span id="discussionBadge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold uppercase">Sejarah - Easy</span>
+                </div>
+
+                <div id="discussionList" class="space-y-4">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal Konfirmasi Selesai (Pengganti alert/confirm) -->
+    <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center fade-in">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Akhiri Ujian Sekarang?</h3>
+            <p class="text-sm text-slate-600 mb-6" id="confirmModalText">Anda masih memiliki soal yang belum dijawab. Yakin ingin menyelesaikan dan melihat nilai?</p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition">Batal</button>
+                <button onclick="finishQuiz()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">Ya, Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. SISTEM AUDIO & MUSIK LATAR (TONE.JS)
+        // ==========================================
+        let musicPlaying = false;
+        let bgmLoop = null;
+        let synth = null;
+        let sfxSynth = null;
+        let currentTheme = 'classic';
+
+        const musicThemes = {
+            classic: {
+                bpm: 72,
+                chords: [
+                    ["C4", "E4", "G4", "B4"],
+                    ["A3", "C4", "E4", "G4"],
+                    ["F3", "A3", "C4", "E4"],
+                    ["G3", "B3", "D4", "F4"]
+                ],
+                melody: ["E5", "C5", "D5", "G4"]
+            },
+            tulus: {
+                // Progresi akor mayor ke-7 & ke-9 + melodi hangat ala pop akustik
+                bpm: 84,
+                chords: [
+                    ["F3", "A3", "C4", "E4", "G4"],
+                    ["G3", "B3", "D4", "F4"],
+                    ["E3", "G3", "B3", "D4"],
+                    ["A3", "C4", "E4", "G4"]
+                ],
+                melody: ["C5", "B4", "G4", "A4"]
+            },
+            hindia: {
+                // Progresi akor minor & melodi tenang ala indie lo-fi
+                bpm: 78,
+                chords: [
+                    ["A3", "C4", "E4", "B4"],
+                    ["F3", "A3", "C4", "E4"],
+                    ["D3", "F3", "A3", "C4"],
+                    ["E3", "G#3", "B3", "D4"]
+                ],
+                melody: ["E5", "C5", "A4", "B4"]
+            }
+        };
+
+        let melodySynth = null;
+
+        function initAudio() {
+            if (!synth) {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.8, decay: 0.5, sustain: 0.6, release: 2 }
+                }).toDestination();
+                synth.volume.value = -16; // Lembut sebagai musik latar
+            }
+            if (!melodySynth) {
+                melodySynth = new Tone.Synth({
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.08, decay: 0.25, sustain: 0.3, release: 1.2 }
+                }).toDestination();
+                melodySynth.volume.value = -14;
+            }
+            if (!sfxSynth) {
+                sfxSynth = new Tone.Synth({
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.1, sustain: 0.1, release: 0.3 }
+                }).toDestination();
+                sfxSynth.volume.value = -10;
+            }
+        }
+
+        function startBgmLoop() {
+            if (bgmLoop) bgmLoop.stop();
+            const theme = musicThemes[currentTheme] || musicThemes.classic;
+            let step = 0;
+            bgmLoop = new Tone.Loop(time => {
+                synth.triggerAttackRelease(theme.chords[step % theme.chords.length], "2n", time);
+                if (theme.melody && melodySynth) {
+                    const note = theme.melody[step % theme.melody.length];
+                    melodySynth.triggerAttackRelease(note, "4n", time);
+                }
+                step++;
+            }, "1n").start(0);
+            Tone.Transport.bpm.value = theme.bpm;
+        }
+
+        function changeMusicTheme() {
+            const select = document.getElementById('musicThemeSelect');
+            currentTheme = select.value;
+            if (musicPlaying) {
+                startBgmLoop();
+            }
+        }
+
+        async function toggleMusic() {
+            await Tone.start();
+            initAudio();
+            const btn = document.getElementById('musicToggleBtn');
+            const icon = document.getElementById('musicIcon');
+            const text = document.getElementById('musicText');
+
+            if (!musicPlaying) {
+                startBgmLoop();
+                Tone.Transport.start();
+                musicPlaying = true;
+                icon.className = "fa-solid fa-volume-high text-indigo-600";
+                text.textContent = "Musik On";
+                btn.classList.add('border-indigo-300', 'bg-indigo-50', 'text-indigo-700');
+            } else {
+                if (bgmLoop) bgmLoop.stop();
+                Tone.Transport.stop();
+                musicPlaying = false;
+                icon.className = "fa-solid fa-volume-xmark";
+                text.textContent = "Musik Off";
+                btn.classList.remove('border-indigo-300', 'bg-indigo-50', 'text-indigo-700');
+            }
+        }
+
+        function playSFX(type) {
+            if (!musicPlaying) return;
+            try {
+                if (type === 'click') sfxSynth.triggerAttackRelease("C5", "16n");
+                if (type === 'finish') {
+                    const now = Tone.now();
+                    sfxSynth.triggerAttackRelease("C5", "8n", now);
+                    sfxSynth.triggerAttackRelease("E5", "8n", now + 0.12);
+                    sfxSynth.triggerAttackRelease("G5", "8n", now + 0.24);
+                    sfxSynth.triggerAttackRelease("C6", "4n", now + 0.36);
+                }
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 2. BANK SOAL REFERENSI OSN IPS SMP
+        //    Dipisahkan tegas berdasarkan level:
+        //    Easy (Dasar), Medium (Analisis), Hard (HOTS OSN)
+        // ==========================================
+        const baseSeeds = {
+            sejarah: [
+                { q: "Kerajaan Hindu tertua di Indonesia yang terletak di Kalimantan Timur adalah...", o: ["Kutai", "Tarumanegara", "Majapahit", "Sriwijaya"], a: 0, exp: "Kerajaan Kutai (abad ke-4 M) merupakan kerajaan Hindu tertua di Indonesia yang dibuktikan dengan penemuan 7 buah prasasti Yupa." },
+                { q: "Prasasti yang menjelaskan tentang pembangunan saluran air Gomati sepanjang 6.112 tombak oleh Raja Purnawarman adalah...", o: ["Prasasti Tugu", "Prasasti Ciaruteun", "Prasasti Kebon Kopi", "Prasasti Jambu"], a: 0, exp: "Prasasti Tugu ditemukan di Jakarta Utara dan menceritakan penggalian Sungai Gomati dan Candrabaga untuk mencegah banjir dan irigasi." },
+                { q: "Sumpah Palapa yang diucapkan oleh Mahapatih Gajah Mada bertujuan untuk...", o: ["Menyatukan wilayah Nusantara", "Menaklukkan bangsa Mongol", "Membangun Candi Borobudur", "Membuka jalur perdagangan ke Eropa"], a: 0, exp: "Sumpah Palapa adalah ikrar Gajah Mada untuk tidak memakan buah palapa sebelum berhasil menyatukan seluruh Nusantara di bawah panji Majapahit." },
+                { q: "Kebijakan Tanam Paksa (Cultuurstelsel) pada masa kolonial Belanda dicetuskan oleh...", o: ["Johannes van den Bosch", "Herman Willem Daendels", "Thomas Stamford Raffles", "Pieter Both"], a: 0, exp: "Van den Bosch mencetuskan Cultuurstelsel pada tahun 1830 untuk mengisi kas negara Belanda yang kosong akibat Perang Diponegoro dan Perang Belgia." },
+                { q: "Organisasi pergerakan nasional pertama di Indonesia yang berdiri pada tanggal 20 Mei 1908 adalah...", o: ["Budi Utomo", "Sarekat Islam", "Indische Partij", "Perhimpunan Indonesia"], a: 0, exp: "Budi Utomo didirikan oleh Dr. Sutomo dan mahasiswa STOVIA, yang kini diperingati sebagai Hari Kebangkitan Nasional." },
+                { q: "Peristiwa Rengasdengklok terjadi karena adanya perbedaan pendapat antara golongan tua dan golongan muda mengenai...", o: ["Waktu pelaksanaan proklamasi kemerdekaan", "Lokasi pembacaan teks proklamasi", "Susunan kabinet pertama", "Pemilihan presiden dan wakil presiden"], a: 0, exp: "Golongan muda menginginkan proklamasi segera dilakukan tanpa menunggu persetujuan Jepang (PPKI), sedangkan golongan tua ingin melalui mekanisme PPKI." },
+                { q: "Siapakah tokoh yang mengetik naskah Proklamasi Kemerdekaan Indonesia?", o: ["Sayuti Melik", "Ahmad Soebardjo", "Sukarni", "Laksamana Maeda"], a: 0, exp: "Sayuti Melik mengetik naskah proklamasi dengan beberapa perubahan kecil dari naskah tulisan tangan Ir. Soekarno." },
+                { q: "Perang Diponegoro berlangsung pada tahun...", o: ["1825–1830", "1821–1837", "1873–1904", "1817–1818"], a: 0, exp: "Perang Diponegoro (Perang Jawa) terjadi tahun 1825–1830 akibat campur tangan Belanda dalam urusan keraton dan pemasangan patok jalan di makam leluhur Diponegoro." },
+                { q: "Candi Borobudur dibangun pada masa pemerintahan Dinasti...", o: ["Syailendra", "Sanjaya", "Isyana", "Rajasa"], a: 0, exp: "Candi Borobudur adalah candi Buddha terbesar di dunia yang dibangun sekitar abad ke-8 oleh Raja Samaratungga dari Dinasti Syailendra." },
+                { q: "Semboyan 3G dalam penjelajahan samudra oleh bangsa Eropa terdiri dari...", o: ["Gold, Glory, Gospel", "Gold, Government, Glory", "Glory, Gospel, Grace", "Good, Gold, Gospel"], a: 0, exp: "Gold berarti mencari kekayaan, Glory mencari kejayaan/kekuasaan, dan Gospel menyebarkan agama Nasrani." },
+                { q: "Kerajaan Islam pertama di Indonesia yang terletak di pesisir utara Aceh adalah...", o: ["Samudera Pasai", "Demak", "Aceh Darussalam", "Ternate"], a: 0, exp: "Samudera Pasai berdiri pada abad ke-13 dengan raja pertamanya Sultan Malik al-Saleh." },
+                { q: "Latar belakang berdirinya ASEAN ditandai dengan penandatanganan Deklarasi Bangkok pada tanggal...", o: ["8 Agustus 1967", "17 Agustus 1945", "18 April 1955", "10 November 1945"], a: 0, exp: "ASEAN didirikan pada 8 Agustus 1967 di Bangkok oleh lima negara pendiri: Indonesia, Malaysia, Singapura, Thailand, dan Filipina." },
+                { q: "Konferensi Asia Afrika (KAA) tahun 1955 diselenggarakan di kota...", o: ["Bandung", "Jakarta", "Yogyakarta", "Surabaya"], a: 0, exp: "KAA diselenggarakan di Gedung Merdeka, Bandung pada 18–24 April 1955 dan menghasilkan Dasasila Bandung." },
+                { q: "Tujuan utama Jepang membentuk organisasi BPUPKI adalah...", o: ["Menarik simpati rakyat Indonesia agar membantu Jepang dalam Perang Dunia II", "Segera memerdekakan Indonesia", "Mengajarkan sistem demokrasi modern", "Menghapuskan sistem tanam paksa"], a: 0, exp: "Jepang yang terdesak dalam Perang Pasifik menjanjikan kemerdekaan kepada Indonesia agar rakyat Indonesia mau membantu Jepang melawan Sekutu." },
+                { q: "Isi utama dari Perjanjian Linggarjati (1946) adalah Belanda mengakui secara de facto wilayah Republik Indonesia meliputi...", o: ["Jawa, Sumatra, dan Madura", "Jawa dan Bali", "Seluruh wilayah Hindia Belanda", "Sumatra dan Kalimantan"], a: 0, exp: "Dalam Perjanjian Linggarjati, Belanda hanya mengakui kekuasaan de facto RI atas Jawa, Sumatra, dan Madura." }
+            ],
+            ekonomi: [
+                { q: "Ilmu yang mempelajari cara manusia memenuhi kebutuhan yang tidak terbatas dengan alat pemuas kebutuhan yang terbatas disebut...", o: ["Ilmu Ekonomi", "Ilmu Sosiologi", "Ilmu Geografi", "Ilmu Antropologi"], a: 0, exp: "Inti masalah ekonomi adalah kelangkaan (scarcity), yaitu ketimpangan antara kebutuhan manusia yang tak terbatas dan sumber daya yang terbatas." },
+                { q: "Hukum permintaan menyatakan bahwa apabila harga suatu barang naik, maka jumlah barang yang diminta akan...", o: ["Turun (ceteris paribus)", "Naik secara drastis", "Tetap stabil", "Tidak berpengaruh"], a: 0, exp: "Hubungan antara harga dan jumlah barang yang diminta berbanding terbalik dengan asumsi faktor lain dianggap tetap (ceteris paribus)." },
+                { q: "Barang yang dapat menggantikan fungsi barang lain, seperti teh menggantikan kopi, disebut barang...", o: ["Substitusi", "Komplementer", "Bebas", "Ekonomi"], a: 0, exp: "Barang substitusi adalah barang pengganti, sedangkan barang komplementer adalah barang pelengkap (misalnya kopi dan gula)." },
+                { q: "Pelaku ekonomi yang bertugas menyediakan faktor-faktor produksi (tenaga kerja, tanah, modal) adalah...", o: ["Rumah Tangga Konsumen (RTK)", "Rumah Tangga Produsen (RTP)", "Pemerintah", "Masyarakat Luar Negeri"], a: 0, exp: "RTK bertindak sebagai pemilik faktor produksi sekaligus konsumen barang dan jasa." },
+                { q: "Keadaan di mana tingkat harga barang dan jasa secara umum mengalami kenaikan secara terus-menerus disebut...", o: ["Inflasi", "Deflasi", "Devaluasi", "Stagflasi"], a: 0, exp: "Inflasi menurunkan daya beli uang karena harga barang secara umum meningkat." },
+                { q: "Lembaga negara yang bertugas menjaga kestabilan nilai rupiah di Indonesia adalah...", o: ["Bank Indonesia (BI)", "Otoritas Jasa Keuangan (OJK)", "Kementerian Keuangan", "Bank Rakyat Indonesia"], a: 0, exp: "Bank Indonesia adalah bank sentral yang memiliki tujuan tunggal mencapai dan memelihara kestabilan nilai rupiah." },
+                { q: "Pasar di mana hanya terdapat satu penjual yang menguasai seluruh penawaran barang disebut pasar...", o: ["Monopoli", "Oligopoli", "Persaingan Sempurna", "Monopsoni"], a: 0, exp: "Pasar monopoli dikuasai oleh satu produsen saja, contohnya PT PLN dalam distribusi listrik di Indonesia." },
+                { q: "Biaya yang dikorbankan karena memilih suatu alternatif terbaik lainnya disebut...", o: ["Biaya Peluang (Opportunity Cost)", "Biaya Tetap", "Biaya Variabel", "Biaya Marginal"], a: 0, exp: "Biaya peluang timbul akibat adanya kelangkaan yang memaksa individu atau perusahaan melakukan pilihan." },
+                { q: "Kegiatan menyalurkan barang dari produsen kepada konsumen disebut kegiatan...", o: ["Distribusi", "Produksi", "Konsumsi", "Investasi"], a: 0, exp: "Distribusi adalah kegiatan ekonomi yang menjembatani produsen dan konsumen agar barang sampai tepat waktu." },
+                { q: "Kebijakan pemerintah untuk membatasi jumlah barang impor yang masuk ke dalam negeri disebut...", o: ["Kuota Impor", "Subsidi", "Dumping", "Devaluasi"], a: 0, exp: "Kuota adalah pembatasan kuantitatif jumlah barang yang boleh diimpor guna melindungi produsen dalam negeri." },
+                { q: "Balas jasa yang diterima oleh rumah tangga konsumen atas penyerahan faktor produksi berupa tenaga kerja adalah...", o: ["Upah atau Gaji", "Sewa", "Bunga", "Laba"], a: 0, exp: "Sewa untuk tanah, upah/gaji untuk tenaga kerja, bunga untuk modal, dan laba untuk kewirausahaan." },
+                { q: "Pajak yang dikenakan atas barang mewah dan tidak dapat dialihkan kepada pihak lain merupakan ciri pajak...", o: ["Langsung", "Tidak Langsung", "Progresif", "Regresif"], a: 0, exp: "Contoh pajak langsung adalah Pajak Penghasilan (PPh) dan Pajak Bumi dan Bangunan (PBB)." },
+                { q: "Perdagangan antarnegara yang dilakukan dengan menjual barang di luar negeri lebih murah daripada di dalam negeri disebut...", o: ["Dumping", "Embargo", "Proteksi", "Barter"], a: 0, exp: "Politik dumping bertujuan menguasai pasar luar negeri dengan harga yang sangat kompetitif." },
+                { q: "Jika jumlah permintaan sama dengan jumlah penawaran pada tingkat harga tertentu, maka terjadi...", o: ["Harga Keseimbangan (Equilibrium)", "Surplus Konsumen", "Kelangkaan Barang", "Defisit Anggaran"], a: 0, exp: "Harga keseimbangan terbentuk pada titik potong antara kurva permintaan dan kurva penawaran." },
+                { q: "Salah satu keunggulan utama koperasi dibandingkan badan usaha lain adalah...", o: ["Mengutamakan kesejahteraan anggota dengan asas kekeluargaan", "Berorientasi penuh pada laba maksimum pemilik modal", "Dimiliki sepenuhnya oleh pemerintah pusat", "Sahamnya wajib diperjualbelikan di bursa efek"], a: 0, exp: "Sesuai UUD 1945 Pasal 33, koperasi adalah sokoguru perekonomian berdasarkan asas kekeluargaan." }
+            ],
+            geografi: [
+                { q: "Secara astronomis, wilayah Indonesia terletak di antara...", o: ["6°LU–11°LS dan 95°BT–141°BT", "6°LS–11°LU dan 95°BT–141°BT", "6°LU–11°LS dan 95°BB–141°BB", "23,5°LU–23,5°LS dan 95°BT–141°BT"], a: 0, exp: "Letak astronomis Indonesia berada di belahan bumi selatan/utara dekat khatulistiwa sehingga beriklim tropis." },
+                { q: "Garis yang membagi persebaran fauna Indonesia menjadi tipe Asiatis dan tipe Peralihan adalah...", o: ["Garis Wallace", "Garis Weber", "Garis Lydekker", "Garis Khatulistiwa"], a: 0, exp: "Garis Wallace membatasi fauna Asiatis (Sumatra, Jawa, Kalimantan) dengan fauna Peralihan (Sulawesi, Nusa Tenggara)." },
+                { q: "Angin yang bertiup dari Benua Australia menuju Benua Asia pada bulan April–Oktober menyebabkan Indonesia mengalami musim...", o: ["Kemarau", "Hujan", "Pancaroba", "Semi"], a: 0, exp: "Angin muson timur membawa udara kering dari gurun di Benua Australia sehingga Indonesia mengalami musim kemarau." },
+                { q: "Pertemuan tiga lempeng tektonik besar yang menyebabkan Indonesia rawan gempa bumi adalah...", o: ["Indo-Australia, Eurasia, dan Pasifik", "Eurasia, Afrika, dan Pasifik", "Indo-Australia, Amerika, dan Eurasia", "Pasifik, Nazca, dan Afrika"], a: 0, exp: "Indonesia terletak di zona subduksi tiga lempeng aktif dunia yang membentuk jalur Ring of Fire." },
+                { q: "Perbandingan jarak pada peta dengan jarak sebenarnya di permukaan bumi disebut...", o: ["Skala Peta", "Legenda", "Orientasi", "Inset"], a: 0, exp: "Skala peta memungkinkan kita menghitung jarak asli di lapangan berdasarkan ukuran pada peta." },
+                { q: "Lapisan atmosfer tempat terjadinya berbagai fenomena cuaca seperti hujan, angin, dan awan adalah...", o: ["Troposfer", "Stratosfer", "Mesosfer", "Termosfer"], a: 0, exp: "Troposfer adalah lapisan atmosfer paling bawah yang langsung berhubungan dengan permukaan bumi." },
+                { q: "Hutan hujan tropis di Indonesia memiliki banyak manfaat ekologis, salah satunya adalah sebagai paru-paru dunia karena...", o: ["Menghasilkan oksigen dan menyerap karbon dioksida", "Menghasilkan kayu bernilai ekspor tinggi", "Menjadi pusat pertambangan mineral", "Mengurangi laju urbanisasi"], a: 0, exp: "Proses fotosintesis pada vegetasi hutan hujan tropis menyerap CO2 dalam jumlah besar dan melepaskan O2." },
+                { q: "Fauna endemik yang hanya dapat ditemukan di wilayah Indonesia bagian tengah (Peralihan) adalah...", o: ["Komodo dan Anoa", "Harimau Sumatra dan Badak", "Cenderawasih dan Kanguru Pohon", "Orangutan dan Bekantan"], a: 0, exp: "Komodo (NTT) dan Anoa (Sulawesi) adalah contoh fauna khas wilayah Peralihan." },
+                { q: "Fenomena perpindahan penduduk dari desa ke kota untuk mencari pekerjaan yang lebih baik disebut...", o: ["Urbanisasi", "Transmigrasi", "Emigrasi", "Imigrasi"], a: 0, exp: "Urbanisasi didorong oleh faktor pendorong dari desa (sempitnya lahan kerja) dan faktor penarik dari kota." },
+                { q: "Negara anggota ASEAN yang wilayahnya sama sekali tidak memiliki batas laut (landlocked country) adalah...", o: ["Laos", "Kamboja", "Myanmar", "Thailand"], a: 0, exp: "Laos adalah satu-satunya negara di Asia Tenggara yang terkurung daratan." },
+                { q: "Batas wilayah Indonesia sebelah timur berbatasan langsung dengan negara...", o: ["Papua Nugini", "Timor Leste", "Malaysia", "Australia"], a: 0, exp: "Di Pulau Papua, bagian barat adalah wilayah Indonesia dan bagian timur adalah negara Papua Nugini." },
+                { q: "Bonus demografi adalah kondisi di mana proporsi penduduk suatu negara didominasi oleh...", o: ["Usia produktif (15–64 tahun)", "Usia anak-anak (0–14 tahun)", "Usia lanjut (di atas 65 tahun)", "Penduduk di wilayah pedesaan"], a: 0, exp: "Bonus demografi memberikan peluang pertumbuhan ekonomi yang tinggi jika diimbangi kualitas SDM yang baik." },
+                { q: "Selat yang memisahkan Pulau Sumatra dan Pulau Jawa adalah...", o: ["Selat Sunda", "Selat Bali", "Selat Malaka", "Selat Makassar"], a: 0, exp: "Selat Sunda terletak di antara ujung selatan Sumatra dan ujung barat Jawa." },
+                { q: "Pergerakan lempeng tektonik yang saling menjauh disebut gerakan...", o: ["Divergen", "Konvergen", "Transform", "Subduksi"], a: 0, exp: "Gerakan divergen menciptakan celah yang dapat membentuk punggung tengah samudra." },
+                { q: "Terusan Suez yang menghubungkan Laut Tengah dan Laut Merah terletak di negara...", o: ["Mesir", "Turki", "Panama", "Arab Saudi"], a: 0, exp: "Terusan Suez di Mesir mempersingkat jalur pelayaran antara Eropa dan Asia secara signifikan." }
+            ],
+            sosiologi: [
+                { q: "Syarat utama terjadinya interaksi sosial dalam masyarakat adalah adanya...", o: ["Kontak sosial dan komunikasi", "Konflik dan kompromi", "Persaingan dan kerja sama", "Lembaga dan norma sosial"], a: 0, exp: "Menurut Soerjono Soekanto, interaksi sosial tidak mungkin terjadi tanpa adanya kontak sosial dan komunikasi." },
+                { q: "Proses peniruan tindakan atau perilaku orang lain yang dilakukan secara mendalam hingga mengubah kepribadian disebut...", o: ["Identifikasi", "Imitasi", "Sugesti", "Simpati"], a: 0, exp: "Identifikasi lebih mendalam daripada imitasi karena seseorang ingin menjadi sama persis dengan tokoh idolanya." },
+                { q: "Perpindahan status sosial seseorang dari kelas bawah ke kelas atas melalui pendidikan disebut mobilitas sosial...", o: ["Vertikal ke atas (Social Climbing)", "Vertikal ke bawah (Social Sinking)", "Horizontal", "Antargenerasi"], a: 0, exp: "Social climbing adalah peningkatan status sosial seseorang dalam stratifikasi masyarakat." },
+                { q: "Lembaga sosial yang paling pertama dan utama dalam membentuk karakter seorang anak adalah...", o: ["Lembaga Keluarga", "Lembaga Pendidikan", "Lembaga Agama", "Lembaga Ekonomi"], a: 0, exp: "Keluarga adalah agen sosialisasi primer tempat anak pertama kali belajar nilai dan norma." },
+                { q: "Perbedaan masyarakat ke dalam kelas-kelas secara bertingkat (atas, menengah, bawah) disebut...", o: ["Stratifikasi Sosial", "Diferensiasi Sosial", "Integrasi Sosial", "Mobilitas Sosial"], a: 0, exp: "Stratifikasi sosial bersifat vertikal (bertingkat), sedangkan diferensiasi sosial bersifat horizontal (setara)." },
+                { q: "Upaya penyelesaian konflik dengan melibatkan pihak ketiga yang netral dan keputusannya bersifat mengikat disebut...", o: ["Arbitrase", "Mediasi", "Konsiliasi", "Koersi"], a: 0, exp: "Pada arbitrase pihak ketiga berwenang memberi keputusan mengikat, sedangkan pada mediasi pihak ketiga hanya sebagai penengah." },
+                { q: "Bentuk kerja sama antara dua organisasi atau lebih yang memiliki tujuan sama sehingga bergabung menjadi satu disebut...", o: ["Koalisi", "Bargaining", "Kooptasi", "Joint Venture"], a: 0, exp: "Koalisi adalah penggabungan dua atau lebih kelompok untuk mencapai tujuan bersama secara lebih kuat." },
+                { q: "Sikap menilai kebudayaan lain dengan menggunakan ukuran atau standar kebudayaannya sendiri disebut...", o: ["Etnosentrisme", "Primordialisme", "Multikulturalisme", "Relativisme Budaya"], a: 0, exp: "Etnosentrisme berlebihan dapat memicu konflik antar suku bangsa." },
+                { q: "Norma sosial yang pelanggarannya hanya mendapat sanksi berupa ejekan atau cemoohan dari masyarakat adalah...", o: ["Folkways (Kebiasaan)", "Mores (Tata Kelakuan)", "Custom (Adat Istiadat)", "Usage (Cara)"], a: 0, exp: "Usage dan folkways memiliki sanksi ringan, berbeda dengan mores dan hukum yang sanksinya tegas." },
+                { q: "Tindakan sosial yang dilakukan berdasarkan pertimbangan akal sehat dan tujuan yang ingin dicapai disebut tindakan...", o: ["Rasional Instrumental", "Rasional Berorientasi Nilai", "Tradisional", "Afektif"], a: 0, exp: "Menurut Max Weber, tindakan rasional instrumental memperhitungkan efektivitas cara dan tujuan." },
+                { q: "Masyarakat Indonesia yang terdiri atas beragam suku, agama, ras, dan budaya disebut masyarakat...", o: ["Pluralistik / Majemuk", "Homogen", "Statis", "Feodal"], a: 0, exp: "Masyarakat majemuk memiliki potensi kekayaan budaya tinggi sekaligus tantangan dalam menjaga integrasi." },
+                { q: "Proses penyesuaian unsur-unsur budaya yang berbeda sehingga menghasilkan budaya baru tanpa menghilangkan ciri asli masing-masing disebut...", o: ["Akulturasi", "Asimilasi", "Difusi", "Akomodasi"], a: 0, exp: "Contoh akulturasi di Indonesia adalah bangunan Masjid Menara Kudus yang memadukan arsitektur Islam dan Hindu." },
+                { q: "Berikut ini yang merupakan faktor pendorong terjadinya mobilitas sosial adalah...", o: ["Kemudahan akses pendidikan yang merata", "Kemiskinan yang diwariskan", "Diskriminasi kelas sosial", "Adanya sistem kasta yang kaku"], a: 0, exp: "Pendidikan sering disebut sebagai social elevator yang memudahkan seseorang meningkatkan status sosialnya." },
+                { q: "Lembaga sosial yang berfungsi mengatur pemenuhan kebutuhan materiil dan kesejahteraan masyarakat adalah...", o: ["Lembaga Ekonomi", "Lembaga Politik", "Lembaga Agama", "Lembaga Keluarga"], a: 0, exp: "Lembaga ekonomi mengatur kegiatan produksi, distribusi, dan konsumsi." },
+                { q: "Proses belajar seseorang untuk mengenal, menghayati, dan menyesuaikan diri dengan norma-norma masyarakat disebut...", o: ["Sosialisasi", "Internalisasi", "Integrasi", "Akomodasi"], a: 0, exp: "Sosialisasi berlangsung seumur hidup sejak individu lahir hingga meninggal." }
+            ]
+        };
+
+        const mediumSeeds = {
+            sejarah: [
+                { q: "Perbedaan mendasar antara strategi perjuangan Sarekat Islam dan Indische Partij pada masa pergerakan nasional adalah...", o: ["Sarekat Islam berbasis ekonomi-agama dengan anggota luas, sedangkan Indische Partij bersifat radikal-nonkooperatif dan lintas etnis", "Keduanya menolak segala bentuk organisasi modern", "Indische Partij hanya berfokus pada pendidikan bangsawan Jawa", "Sarekat Islam didirikan oleh pemerintah kolonial Belanda"], a: 0, exp: "Indische Partij (Tiga Serangkai) secara terbuka menuntut kemerdekaan Hindia dari Belanda (nasionalisme inklusif), sedangkan Sarekat Islam berawal dari solidaritas pedagang Muslim pribumi." },
+                { q: "Dampak kebijakan Politik Etis di bidang edukasi terhadap munculnya pergerakan nasional Indonesia adalah...", o: ["Melahirkan golongan terpelajar yang menjadi motor penggerak kesadaran kebangsaan", "Menghapuskan sistem kerja paksa di seluruh perkebunan swasta", "Menjadikan bahasa Belanda sebagai satu-satunya bahasa rakyat pedesaan", "Mengembalikan kekuasaan penuh raja-raja Nusantara"], a: 0, exp: "Meski awalnya bertujuan mencetak tenaga kerja murah bagi Belanda, pendidikan justru membuka wawasan golongan terpelajar tentang kemerdekaan dan hak asasi." },
+                { q: "Mengapa Kerajaan Sriwijaya dikenal sebagai kerajaan maritim yang kuat pada abad ke-7 hingga ke-11?", o: ["Menguasai Selat Malaka sebagai jalur perdagangan internasional dan memiliki armada laut tangguh", "Mengandalkan sektor pertanian lahan kering di pedalaman Jawa", "Berhasil menaklukkan seluruh daratan Eropa Timur", "Menutup pelabuhannya dari pedagang India dan Tiongkok"], a: 0, exp: "Letak strategis di jalur sutra maritim (Selat Malaka) serta penguasaan bea cukai kapal dagang membuat Sriwijaya makmur dan kuat." },
+                { q: "Kegagalan perlawanan daerah sebelum tahun 1908 melawan kolonialisme Belanda terutama disebabkan oleh...", o: ["Sifat perjuangan yang masih kedaerahan, bergantung pada tokoh karismatik, dan kalah persenjataan", "Tidak adanya dukungan dari masyarakat setempat", "Kurangnya sumber daya alam di Nusantara", "Dominasi penuh perdagangan oleh Jepang sejak abad ke-17"], a: 0, exp: "Perjuangan pra-1908 mudah dipatahkan dengan politik devide et impera (adu domba) karena belum ada kesatuan visi nasional." },
+                { q: "Peran penting Ahmad Soebardjo dalam peristiwa Rengasdengklok adalah...", o: ["Menjadi penengah dan menjamin proklamasi akan dilaksanakan selambat-lambatnya 17 Agustus 1945", "Membacakan teks proklamasi menggantikan Soekarno", "Menulis naskah proklamasi dengan mesin ketik", "Menangkap para pemimpin golongan muda"], a: 0, exp: "Jaminan nyawa Ahmad Soebardjo meyakinkan golongan muda untuk mengembalikan Soekarno-Hatta ke Jakarta." },
+                { q: "Keputusan penting yang dihasilkan dalam Perundingan Roem-Royen (1949) adalah...", o: ["Pengembalian pemerintahan RI ke Yogyakarta dan persiapan Konferensi Meja Bundar", "Pengakuan kedaulatan RI atas seluruh wilayah Papua Barat secara langsung", "Pembubaran Tentara Nasional Indonesia", "Penetapan sistem pemerintahan monarki absolut"], a: 0, exp: "Perundingan Roem-Royen membuka jalan bagi berakhirnya Agresi Militer Belanda II dan terselenggaranya KMB di Den Haag." },
+                { q: "Alasan utama VOC mengalami kebangkrutan dan dibubarkan pada tanggal 31 Desember 1799 adalah...", o: ["Korupsi di kalangan pegawai, biaya perang yang tinggi, serta persaingan dagang yang ketat", "Habisnya rempah-rempah di Kepulauan Maluku", "Pemberontakan tentara Inggris di Batavia tahun 1700", "Penolakan Raja Belanda terhadap keuntungan perdagangan"], a: 0, exp: "Korupsi internal dan defisit anggaran akibat perang membuat utang VOC membengkak hingga diambil alih pemerintah Belanda." },
+                { q: "Sistem sewa tanah (Landrent System) yang diterapkan Thomas Stamford Raffles di Jawa gagal mencapai target karena...", o: ["Sulitnya menentukan besarnya pajak, keterbatasan pegawai, dan masyarakat belum terbiasa dengan sistem uang", "Rakyat Indonesia menolak menanam padi", "Belanda langsung menyerang Batavia pada tahun 1811", "Seluruh tanah di Jawa telah dibeli oleh pedagang Tiongkok"], a: 0, exp: "Ketiadaan data kepemilikan tanah yang akurat serta budaya feodal yang kuat menghambat pelaksanaan Landrent." }
+            ],
+            ekonomi: [
+                { q: "Apabila harga barang komplementer (misalnya bensin) mengalami kenaikan tajam, maka dampak yang paling mungkin terjadi terhadap permintaan mobil berbahan bakar bensin adalah...", o: ["Kurva permintaan mobil bergeser ke kiri (permintaan turun)", "Kurva permintaan mobil bergeser ke kanan (permintaan naik)", "Penawaran mobil meningkat pesat", "Tidak ada perubahan pada pasar otomotif"], a: 0, exp: "Barang komplementer memiliki hubungan negatif: naiknya harga bensin meningkatkan biaya penggunaan mobil sehingga permintaan mobil cenderung turun." },
+                { q: "Pada saat tingkat inflasi sangat tinggi (hiperinflasi), kebijakan moneter yang tepat dilakukan oleh Bank Indonesia adalah...", o: ["Menaikkan suku bunga acuan (BI-Rate) dan menjual surat berharga (SBI)", "Menurunkan suku bunga acuan agar kredit meningkat", "Mencetak uang baru dalam jumlah besar", "Menurunkan giro wajib minimum (GWM) perbankan"], a: 0, exp: "Kebijakan moneter kontraktif (tight money policy) bertujuan menyerap kelebihan uang beredar di masyarakat untuk menekan laju inflasi." },
+                { q: "Andi lulusan SMP yang memiliki dua pilihan: bekerja di bengkel dengan upah Rp1.500.000/bulan atau membantu usaha orang tua dengan penghasilan Rp1.200.000/bulan. Jika Andi memilih melanjutkan sekolah ke SMA, maka biaya peluang (opportunity cost) yang ia korbankan setiap bulannya adalah...", o: ["Rp1.500.000", "Rp1.200.000", "Rp2.700.000", "Rp300.000"], a: 0, exp: "Biaya peluang adalah nilai alternatif terbaik yang dikorbankan. Antara Rp1.500.000 dan Rp1.200.000, alternatif terbaik adalah Rp1.500.000." },
+                { q: "Dalam struktur pasar oligopoli (contoh: industri telekomunikasi dan otomotif), persaingan antarperusahaan lebih banyak dilakukan melalui...", o: ["Diferensiasi produk, kualitas layanan, dan iklan daripada perang harga", "Penetapan harga serendah mungkin di bawah biaya produksi", "Menutup akses informasi bagi seluruh konsumen", "Mengizinkan kebebasan penuh bagi pesaing baru tanpa hambatan"], a: 0, exp: "Perusahaan oligopoli saling ketergantungan; perang harga justru merugikan semua pihak sehingga mereka bersaing lewat inovasi dan pemasaran." },
+                { q: "Fungsi utama Otoritas Jasa Keuangan (OJK) yang membedakannya dengan Bank Indonesia adalah...", o: ["Mengawasi dan mengatur kegiatan jasa keuangan (perbankan, pasar modal, asuransi)", "Mencetak dan mengedarkan uang kartal di seluruh wilayah NKRI", "Menetapkan APBN setiap tahun fiskal", "Mengatur nilai tukar rupiah secara langsung di pasar valas"], a: 0, exp: "BI berfokus pada kebijakan moneter dan sistem pembayaran, sedangkan OJK fokus pada pengawasan mikroprudensial lembaga keuangan." },
+                { q: "Jika diketahui fungsi permintaan Qd = 100 - 2P dan fungsi penawaran Qs = 20 + 2P, maka harga keseimbangan (P) pasar adalah...", o: ["Rp20", "Rp15", "Rp25", "Rp30"], a: 0, exp: "Syarat keseimbangan: Qd = Qs → 100 - 2P = 20 + 2P → 80 = 4P → P = 20." },
+                { q: "Perbedaan utama antara pertumbuhan ekonomi dan pembangunan ekonomi adalah...", o: ["Pertumbuhan hanya melihat kenaikan PDB/output, sedangkan pembangunan mencakup perubahan struktur ekonomi dan pemerataan kesejahteraan", "Pertumbuhan selalu diikuti penurunan angka kemiskinan", "Pembangunan ekonomi hanya terjadi di negara maju", "Pertumbuhan ekonomi tidak dapat diukur secara kuantitatif"], a: 0, exp: "Pembangunan ekonomi bersifat kualitatif dan kuantitatif, sedangkan pertumbuhan ekonomi murni kuantitatif." },
+                { q: "Kebijakan fiskal ekspansif yang dapat diambil pemerintah saat terjadi resesi ekonomi adalah...", o: ["Meningkatkan belanja negara dan menurunkan tarif pajak", "Menaikkan tarif pajak penghasilan secara drastis", "Mengurangi subsidi dan proyek infrastruktur", "Menaikkan suku bunga kredit perbankan"], a: 0, exp: "Belanja negara naik dan pajak turun akan meningkatkan daya beli masyarakat sehingga mendorong pemulihan ekonomi." }
+            ],
+            geografi: [
+                { q: "Wilayah Indonesia yang berada di pertemuan lempeng Indo-Australia dan Eurasia (seperti sepanjang barat Sumatra hingga selatan Jawa) memiliki karakteristik geologis berupa...", o: ["Jalur pegunungan api aktif (subduksi) dan potensi gempa tektonik besar", "Dataran stabil yang bebas dari aktivitas vulkanisme", "Wilayah padang pasir akibat angin fohn permanen", "Cekungan glasial purba"], a: 0, exp: "Tumbukan (konvergen/subduksi) lempeng samudra Indo-Australia ke bawah lempeng benua Eurasia memicu terbentuknya palung laut, gempa, dan gunung api." },
+                { q: "Jarak dua kota pada peta berskala 1 : 250.000 adalah 6 cm. Maka jarak sebenarnya kedua kota tersebut di lapangan adalah...", o: ["15 km", "1,5 km", "150 km", "25 km"], a: 0, exp: "Jarak sebenarnya = 6 cm × 250.000 = 1.500.000 cm = 15 km." },
+                { q: "Dampak negatif utama dari tingginya angka urbanisasi yang tidak diimbangi ketersediaan lapangan kerja dan tata ruang kota yang baik adalah...", o: ["Munculnya permukiman kumuh (slum area), kemacetan, dan peningkatan kriminalitas", "Menurunnya kepadatan penduduk di pusat kota", "Meningkatnya kualitas air tanah perkotaan", "Berkurangnya polusi udara secara drastis"], a: 0, exp: "Urbanisasi berlebih melampaui daya dukung kota sehingga memicu masalah sosial-lingkungan." },
+                { q: "Mengapa curah hujan di wilayah Indonesia bagian barat (seperti Sumatra dan Kalimantan) umumnya lebih tinggi dibandingkan Indonesia bagian tenggara (seperti NTT)?", o: ["Indonesia barat lebih dekat dengan sumber uap air Samudra Hindia dan dipengaruhi angin muson barat yang basah", "Wilayah NTT tidak memiliki garis pantai", "Indonesia barat memiliki vegetasi sabana yang kering", "Angin muson timur selalu membawa hujan lebat ke NTT"], a: 0, exp: "Saat angin muson timur melewati NTT, massa udara dari Australia sudah kering sehingga curah hujan di NTT lebih rendah." },
+                { q: "Pada piramida penduduk ekspansif (bentuk limas dengan dasar lebar), implikasi kebijakan pemerintah yang paling mendesak adalah...", o: ["Penyediaan sarana pendidikan dasar, layanan kesehatan ibu-anak, dan perencanaan lapangan kerja masa depan", "Peningkatan fasilitas panti jompo karena mayoritas penduduk lansia", "Penurunan jumlah sekolah dasar karena angka kelahiran sangat rendah", "Pembukaan imigrasi besar-besaran untuk menggantikan tenaga kerja"], a: 0, exp: "Piramida ekspansif menunjukkan tingkat kelahiran tinggi dan proporsi penduduk usia muda yang sangat besar." },
+                { q: "Perbedaan mendasar antara fauna tipe Asiatis (barat) dan Australis (timur) di Indonesia adalah...", o: ["Asiatis didominasi mamalia bertubuh besar dan primata, sedangkan Australis banyak hewan berkantung dan burung berbulu indah", "Asiatis didominasi hewan berkantung seperti kanguru", "Australis memiliki banyak spesies gajah dan badak bercula satu", "Keduanya memiliki spesies primata yang identik"], a: 0, exp: "Garis Wallace dan Weber membatasi persebaran fauna berdasarkan sejarah geologis Paparan Sunda dan Paparan Sahul." },
+                { q: "Terjadinya efek rumah kaca (global warming) di atmosfer terutama disebabkan oleh peningkatan konsentrasi gas...", o: ["Karbon dioksida (CO2), metana (CH4), dan uap air", "Oksigen (O2) dan nitrogen (N2)", "Helium (He) dan argon (Ar)", "Ozon (O3) di lapisan stratosfer"], a: 0, exp: "Gas rumah kaca memerangkap radiasi inframerah yang dipantulkan bumi sehingga suhu rata-rata global meningkat." },
+                { q: "Keuntungan letak geografis Indonesia yang berada di antara Benua Asia dan Australia serta Samudra Hindia dan Pasifik di bidang ekonomi adalah...", o: ["Menjadi persimpangan lalu lintas perdagangan dunia yang strategis", "Terhindar dari segala bentuk cuaca ekstrem", "Tidak memerlukan impor bahan baku industri", "Memiliki satu zona waktu untuk seluruh pulau"], a: 0, exp: "Posisi silang (cross position) sangat menguntungkan bagi sektor maritim, pelabuhan, dan perdagangan internasional." }
+            ],
+            sosiologi: [
+                { q: "Seorang anak yang awalnya tidak pernah berkata kasar berubah menjadi sopan dan disiplin setelah bersekolah di asrama dan mengikuti tata tertib yang ketat. Proses tersebut merupakan contoh sosialisasi...", o: ["Sekunder", "Primer", "Koersif", "Otoriter"], a: 0, exp: "Sosialisasi sekunder berlangsung di luar lingkungan keluarga, seperti di sekolah, tempat kerja, atau asrama." },
+                { q: "Perbedaan antara konflik sosial yang bersifat fungsional (positif) dan disfungsional (negatif) terletak pada...", o: ["Konflik fungsional dapat memperkuat solidaritas dalam kelompok dan mendorong perubahan sosial yang lebih baik", "Konflik fungsional selalu menimbulkan korban jiwa", "Konflik disfungsional hanya terjadi di masyarakat pedesaan", "Keduanya tidak memengaruhi struktur sosial"], a: 0, exp: "Menurut Lewis Coser, konflik tidak selalu buruk; konflik dapat menjadi katup penyelamat (safety valve) dan mempererat persatuan internal." },
+                { q: "Seseorang yang berasal dari keluarga petani sederhana berhasil menjadi dokter spesialis setelah lulus kuliah dengan beasiswa. Saluran mobilitas sosial utama yang digunakannya adalah...", o: ["Lembaga Pendidikan", "Lembaga Politik", "Lembaga Ekonomi", "Organisasi Keagamaan"], a: 0, exp: "Pendidikan merupakan salah satu saluran mobilitas sosial vertikal ke atas (social climbing) paling efektif dalam masyarakat modern." },
+                { q: "Contoh bentuk akomodasi 'konsiliasi' dalam penyelesaian konflik sosial adalah...", o: ["Pertemuan perwakilan buruh dan manajemen perusahaan yang difasilitasi pemerintah untuk mencapai kesepakatan bersama", "Penyerahan sengketa tanah kepada pengadilan negeri untuk diputuskan hakim", "Pihak yang kuat memaksa pihak yang lemah menyerah tanpa syarat", "Kedua belah pihak saling menghindar dan memutus hubungan"], a: 0, exp: "Konsiliasi mempertemukan keinginan pihak-pihak yang berselisih agar tercapai persetujuan bersama." },
+                { q: "Fenomena di masyarakat di mana nilai-nilai lokal mulai ditinggalkan generasi muda karena terlalu mengagungkan budaya populer luar negeri merupakan dampak dari...", o: ["Westernisasi / Globalisasi budaya tanpa filter", "Etnosentrisme", "Akulturasi yang harmonis", "Primordialisme sempit"], a: 0, exp: "Globalisasi dapat memicu krisis identitas jika tidak diimbangi penguatan budaya lokal." },
+                { q: "Sifat stratifikasi sosial pada masyarakat kasta di masa lalu disebut stratifikasi sosial tertutup (closed social stratification) karena...", o: ["Status sosial diperoleh berdasarkan kelahiran (ascribed status) dan sangat sulit berpindah kelas", "Setiap individu bebas berpindah kelas melalui pendidikan", "Tidak ada perbedaan hak dan kewajiban antar lapisan", "Kekuasaan ditentukan murni oleh pemilihan umum"], a: 0, exp: "Pada sistem tertutup, mobilitas sosial vertikal sangat terbatas atau hampir tidak mungkin terjadi." },
+                { q: "Fungsi laten (tersembunyi) dari lembaga pendidikan selain fungsi manifesnya (mengajar ilmu pengetahuan) adalah...", o: ["Memperpanjang masa ketergantungan ekonomi anak kepada orang tua dan mengurangi pengangguran usia muda", "Memberikan ijazah kelulusan resmi", "Mengajarkan membaca, menulis, dan berhitung", "Menyiapkan tenaga ahli di bidang teknik"], a: 0, exp: "Fungsi manifes adalah fungsi yang disadari/tertera secara resmi, sedangkan fungsi laten adalah dampak sampingan yang tidak disadari." },
+                { q: "Apabila dua kebudayaan yang berbeda bertemu dan saling memengaruhi sehingga memunculkan kebudayaan baru dan lambat laun menghilangkan ciri khas budaya asli masing-masing, proses tersebut disebut...", o: ["Asimilasi", "Akulturasi", "Difusi", "Segregasi"], a: 0, exp: "Asimilasi meleburkan perbedaan budaya asli (A + B = C), berbeda dengan akulturasi yang mempertahankan ciri asli (A + B = AB)." }
+            ]
+        };
+
+        const hardSeeds = {
+            sejarah: [
+                { q: "Analisislah keterkaitan antara Revolusi Industri di Eropa abad ke-18 dengan perubahan sistem kolonialisme Belanda di Hindia Belanda pada abad ke-19:", o: ["Revolusi Industri mendorong kebutuhan bahan baku dan pasar baru, memicu transisi dari monopoli dagang VOC ke kebijakan liberalisme dan politik pintu terbuka", "Revolusi Industri membuat Eropa tidak lagi membutuhkan komoditas dari Asia", "Belanda menghentikan seluruh aktivitas perdagangan di Nusantara setelah 1800", "Munculnya pabrik di Inggris menyebabkan dihapuskannya sistem uang di Jawa"], a: 0, exp: "HOTS: Revolusi Industri menciptakan surplus modal swasta di Eropa yang menuntut akses lahan perkebunan di Hindia Belanda melalui UU Agraria 1870 (Politik Pintu Terbuka)." },
+                { q: "Dampak jangka panjang dari kegagalan Kabinet-Kabinet pada masa Demokrasi Liberal (1950–1959) terhadap dinamika ketatanegaraan Indonesia adalah...", o: ["Ketidakstabilan politik dan gagalnya Konstituante menyusun UUD baru yang berujung pada Dekrit Presiden 5 Juli 1959", "Terwujudnya stabilitas ekonomi nasional yang berkelanjutan tanpa inflasi", "Pembentukan sistem satu partai tunggal sejak tahun 1950", "Berakhirnya pemberontakan daerah secara damai tanpa operasi militer"], a: 0, exp: "HOTS: Mosi tidak percaya yang silih berganti membuat program kabinet tak berjalan optimal sehingga Presiden Soekarno mengeluarkan Dekrit kembali ke UUD 1945." },
+                { q: "Mengapa perlawanan Aceh melawan Belanda (1873–1904) menjadi perang terlama dan paling menguras kas Belanda?", o: ["Peran kuat ulama dalam membingkai perlawanan sebagai jihad (Perang Sabil) serta strategi gerilya yang efektif", "Kerajaan Aceh memiliki armada kapal selam modern bantuan Inggris", "Belanda tidak memiliki kepentingan ekonomi di wilayah Sumatra", "Tidak adanya perpecahan internal di kalangan bangsawan Aceh sepanjang perang"], a: 0, exp: "HOTS: Dr. Snouck Hurgronje menyimpulkan bahwa perlawanan rakyat Aceh digerakkan oleh kaum ulama dengan semangat ideologis religius yang kuat, bukan sekadar kekuasaan sultan." },
+                { q: "Analisis perbandingan antara Perjanjian Renville (1948) dan Perundingan KMB (1949) menunjukkan bahwa...", o: ["Renville mempersempit wilayah RI menjadi garis Van Mook, sedangkan KMB berhasil meraih pengakuan kedaulatan RI (dalam bentuk RIS) kecuali Irian Barat", "Keduanya menghasilkan pengakuan penuh Belanda atas seluruh wilayah Hindia Belanda termasuk Papua", "Renville memberikan keuntungan diplomatik jauh lebih besar bagi RI daripada KMB", "KMB menyebabkan dibubarkannya negara Indonesia"], a: 0, exp: "HOTS: Meski Renville sangat merugikan secara teritorial, diplomasi berkelanjutan dan dukungan internasional (UNCI) akhirnya membuahkan pengakuan kedaulatan di KMB." },
+                { q: "Dalam historiografi Indonesia, penulisan sejarah yang terlalu bersifat 'Eropasentris' pada masa kolonial dikritik oleh para sejarawan modern karena...", o: ["Menempatkan bangsa Indonesia hanya sebagai objek pasif atau pemberontak, sementara pihak kolonial digambarkan sebagai pahlawan pembawa peradaban", "Terlalu banyak menggunakan sumber lisan dari masyarakat adat", "Mengabaikan peran gubernur jenderal Belanda dalam pemerintahan", "Hanya membahas sejarah masa praaksara"], a: 0, exp: "HOTS: Historiografi Indonesiasentris bertujuan meluruskan sudut pandang agar bangsa Indonesia menjadi subjek utama dalam sejarahnya sendiri." },
+                { q: "Hubungan antara krisis moneter Asia tahun 1997 dengan berakhirnya rezim Orde Baru pada Mei 1998 adalah...", o: ["Krisis ekonomi memicu lonjakan harga kebutuhan pokok dan hilangnya kepercayaan publik terhadap rezim yang sarat KKN, memuncak pada gerakan Reformasi", "Krisis ekonomi memperkuat dukungan mahasiswa terhadap kepemimpinan Orde Baru", "Pemerintah Orde Baru berhasil melunasi seluruh utang luar negeri pada awal 1998", "Reformasi 1998 murni disebabkan oleh konflik perbatasan negara"], a: 0, exp: "HOTS: Legitimasi pembangunan ekonomi Orde Baru runtuh seketika akibat krisis nilai tukar rupiah, membuka ruang bagi tuntutan demokratisasi." }
+            ],
+            ekonomi: [
+                { q: "Diketahui pada tahun X, Indeks Harga Konsumen (IHK) sebesar 120, dan pada tahun X+1 naik menjadi 132. Berapakah laju inflasi yang terjadi pada tahun X+1 dan tergolong jenis inflasi apakah?", o: ["10% (Inflasi Sedang)", "12% (Inflasi Berat)", "10% (Inflasi Ringan)", "20% (Hiperinflasi)"], a: 0, exp: "HOTS: Laju Inflasi = ((132 - 120) / 120) × 100% = (12 / 120) × 100% = 10%. Inflasi 10%–30% per tahun tergolong inflasi sedang (berada tepat di batas bawah sedang)." },
+                { q: "Jika pemerintah menetapkan kebijakan harga tertinggi (price ceiling) di bawah harga keseimbangan pasar untuk komoditas beras, maka dampak ekonomi yang akan timbul adalah...", o: ["Terjadinya kelebihan permintaan (excess demand / kelangkaan barang) di pasar", "Terjadinya kelebihan penawaran (excess supply) di pasar", "Produsen berlomba-lomba meningkatkan produksi secara drastis", "Terciptanya keseimbangan pasar baru tanpa campur tangan pemerintah"], a: 0, exp: "HOTS: Price ceiling yang terlalu rendah membuat konsumen ingin membeli lebih banyak, sementara produsen enggan menjual karena margin keuntungan tipis sehingga timbul kelangkaan." },
+                { q: "Dalam perhitungan Pendapatan Nasional metode pengeluaran (Y = C + I + G + (X - M)), suatu negara memiliki nilai C = 500, I = 200, G = 150, Ekspor (X) = 100, dan Impor (M) = 130 (dalam triliun rupiah). Pernyataan yang paling tepat adalah...", o: ["Pendapatan nasional sebesar Rp820 triliun dengan kondisi neraca perdagangan defisit", "Pendapatan nasional sebesar Rp850 triliun dengan kondisi neraca perdagangan surplus", "Pendapatan nasional sebesar Rp1.080 triliun", "Pendapatan nasional sebesar Rp720 triliun"], a: 0, exp: "HOTS: Y = 500 + 200 + 150 + (100 - 130) = 850 - 30 = 820. Karena impor (130) > ekspor (100), neraca perdagangan mengalami defisit." },
+                { q: "Ketika sebuah negara mengalami 'stagflasi', pengambil kebijakan menghadapi dilema besar karena...", o: ["Inflasi tinggi terjadi bersamaan dengan stagnasi ekonomi dan pengangguran tinggi", "Tingkat pengangguran sangat rendah tetapi harga barang terus turun", "Pertumbuhan ekonomi sangat cepat tanpa adanya inflasi", "Nilai tukar mata uang menguat terlalu tajam"], a: 0, exp: "HOTS: Kebijakan untuk menekan inflasi (moneter kontraktif) justru memperparah pengangguran, sedangkan stimulus ekonomi dapat memicu inflasi makin liar." },
+                { q: "Berdasarkan teori Keunggulan Komparatif David Ricardo, dua negara tetap dapat melakukan perdagangan internasional yang saling menguntungkan meskipun salah satu negara lebih unggul secara absolut pada kedua jenis barang karena...", o: ["Masing-masing negara berspesialisasi pada barang yang memiliki biaya peluang (opportunity cost) paling rendah", "Kedua negara menghapuskan penggunaan mata uang", "Barang yang diperdagangkan tidak memerlukan biaya transportasi", "Negara yang lebih lemah diwajibkan membayar pajak ekspor ganda"], a: 0, exp: "HOTS: Keunggulan komparatif berfokus pada efisiensi relatif (biaya peluang terendah), bukan semata-mata produktivitas absolut." },
+                { q: "Koefisien elastisitas harga permintaan suatu barang diketahui sebesar Ed = 0,4 (inelastis). Jika perusahaan menaikkan harga jual barang tersebut sebesar 10%, maka prediksi perubahan jumlah barang yang diminta adalah...", o: ["Turun sebesar 4%, sehingga total penerimaan (revenue) perusahaan justru meningkat", "Turun sebesar 40%, sehingga perusahaan merugi besar", "Naik sebesar 4%", "Tetap sama tanpa perubahan"], a: 0, exp: "HOTS: Ed = %ΔQ / %ΔP → 0,4 = %ΔQ / 10% → %ΔQ = 4% turun. Pada barang inelastis (kebutuhan pokok), kenaikan harga menaikkan total penerimaan." }
+            ],
+            geografi: [
+                { q: "Kota A terletak pada ketinggian 0 meter dpl dengan suhu udara rata-rata 26,5°C. Apabila Kota B terletak pada ketinggian 1.500 meter dpl, berdasarkan rumus Braak (penurunan suhu 0,6°C setiap kenaikan 100 m), berapakah perkiraan suhu di Kota B dan jenis vegetasi yang cocok?", o: ["17,5°C (Zona Iklim Sedang: teh, kopi, sayuran)", "20,5°C (Zona Iklim Panas: padi, tebu)", "11,5°C (Zona Iklim Sejuk: pinus, cemara)", "29,5°C (Zona Iklim Tropis Kering)"], a: 0, exp: "HOTS: T = 26,5 - (0,6 × (1500/100)) = 26,5 - 9 = 17,5°C. Ketinggian 600–1.500 m menurut Junghuhn adalah zona sedang untuk komoditas perkebunan." },
+                { q: "Jika terjadi gempa tektonik kuat dengan episentrum di laut berkedalaman dangkal dan disertai pergerakan sesar naik (thrust fault), maka mitigasi struktural dan non-struktural paling tepat untuk wilayah pesisir adalah...", o: ["Membangun jalur evakuasi ke tempat tinggi, sistem peringatan dini (EWS) tsunami, dan edukasi evakuasi mandiri", "Membangun gedung bertingkat tepat di bibir pantai tanpa penahan", "Meminta penduduk segera berlindung di dalam basement bawah tanah", "Mengabaikan getaran jika air laut tiba-tiba surut"], a: 0, exp: "HOTS: Gempa dangkal dengan sesar naik di laut berpotensi tinggi memicu tsunami; surutnya air laut secara tiba-tiba adalah tanda bahaya utama." },
+                { q: "Pada peta topografi, garis kontur yang digambarkan sangat rapat menunjukkan kondisi medan berupa...", o: ["Lereng yang curam atau terjal, berisiko tinggi terhadap tanah longsor jika vegetasi dibuka", "Dataran rendah yang sangat landai dan cocok untuk pemukiman padat", "Wilayah rawa atau danau air tawar", "Area perkebunan kelapa sawit yang datar"], a: 0, exp: "HOTS: Semakin rapat jarak antargaris kontur berarti perubahan ketinggian berlangsung dalam jarak horizontal yang pendek (kemiringan lereng curam)." },
+                { q: "Fenomena El Niño yang kuat di Samudra Pasifik Ekuator berdampak langsung terhadap kondisi iklim dan ekonomi pertanian di Indonesia berupa...", o: ["Kemarau panjang dan kekeringan hebat yang memicu gagal panen padi serta kebakaran hutan", "Curah hujan sangat tinggi sepanjang tahun yang menenggelamkan pesisir", "Penurunan drastis suhu permukaan laut di seluruh Eropa", "Terjadinya badai salju di wilayah pegunungan Jawa"], a: 0, exp: "HOTS: El Niño menggeser pusat tekanan rendah dan uap air ke Pasifik Timur sehingga Indonesia kekurangan awan hujan." },
+                { q: "Salah satu prinsip dasar Sistem Informasi Geografis (SIG) adalah 'overlay' (tumpang susun) berbagai layer peta. Dalam menentukan lokasi rawan banjir, kombinasi layer peta paling relevan untuk di-overlay adalah...", o: ["Peta curah hujan, peta jenis tanah, peta kemiringan lereng, dan peta penggunaan lahan", "Peta kepadatan sekolah, peta jalur wisata, dan peta kode pos", "Peta batas provinsi dan peta sebaran menara telekomunikasi", "Peta jaringan listrik dan peta lokasi pasar tradisional"], a: 0, exp: "HOTS: Analisis spasial rawan banjir membutuhkan parameter fisik (hujan, lereng, tanah) dan parameter antropogenik (tutupan/penggunaan lahan)." },
+                { q: "Rasio ketergantungan (Dependency Ratio) suatu negara adalah 42. Artinya...", o: ["Setiap 100 penduduk usia produktif menanggung sekitar 42 penduduk usia non-produktif (kondisi ideal bonus demografi)", "Setiap 42 penduduk produktif menanggung 100 penduduk lansia", "42% penduduk negara tersebut menganggur", "Pertumbuhan penduduk negara tersebut sebesar 42% per tahun"], a: 0, exp: "HOTS: Dependency Ratio di bawah 50 menandakan beban tanggungan rendah dan negara sedang berada pada puncak peluang bonus demografi." }
+            ],
+            sosiologi: [
+                { q: "Analisislah fenomena 'gentrifikasi' di kawasan perkotaan yang sering memicu ketegangan sosial:", o: ["Masuknya kelas menengah-atas dan investasi properti ke kawasan permukiman lama menyebabkan kenaikan harga lahan sehingga warga asli berpenghasilan rendah terpinggirkan", "Proses urbanisasi yang menurunkan seluruh harga tanah di pusat kota", "Perpindahan penduduk kota secara massal kembali ke desa untuk bertani", "Hilangnya seluruh pusat perbelanjaan modern di wilayah metropolitan"], a: 0, exp: "HOTS: Gentrifikasi meningkatkan kualitas fisik kawasan tetapi membawa dampak eksklusi sosial bagi penduduk asli yang tidak mampu menanggung biaya hidup baru." },
+                { q: "Menurut teori penyimpangan sosial Edwin M. Lemert, perbedaan mendasar antara penyimpangan primer dan penyimpangan sekunder terletak pada...", o: ["Penyimpangan primer bersifat insidental dan masih ditoleransi, sedangkan sekunder dilakukan berulang karena individu telah diberi cap (labeling) oleh masyarakat", "Penyimpangan primer selalu berakhir di penjara seumur hidup", "Penyimpangan sekunder hanya dilakukan oleh anak-anak di bawah umur", "Keduanya memiliki sanksi hukum pidana yang sama berat"], a: 0, exp: "HOTS: Teori Labeling menjelaskan bahwa stigma sosial negatif justru dapat mendorong individu menginternalisasi identitas penyimpang secara permanen." },
+                { q: "Dalam masyarakat multikultural yang memiliki potensi konflik horizontal tinggi, kebijakan 'multikulturalisme' lebih efektif menciptakan integrasi dibandingkan 'asimilasi paksa' karena...", o: ["Multikulturalisme menghargai kesetaraan hak dan keunikan budaya masing-masing kelompok dalam bingkai persatuan", "Multikulturalisme menghapuskan seluruh tradisi lokal", "Asimilasi paksa selalu didukung oleh semua kelompok minoritas", "Multikulturalisme memisahkan kelompok etnis dalam wilayah terisolasi"], a: 0, exp: "HOTS: Integrasi normatif dan fungsional dalam masyarakat majemuk tumbuh kuat bila keberagaman diakui setara (Bhinneka Tunggal Ika)." },
+                { q: "Konsep 'modal sosial' (social capital) yang dikemukakan oleh Robert Putnam dan Pierre Bourdieu sangat penting dalam pembangunan masyarakat karena...", o: ["Kepercayaan (trust), jejaring sosial, dan norma timbal balik mampu menurunkan biaya transaksi serta mempercepat kerja sama kolektif", "Modal sosial hanya merujuk pada jumlah uang tunai di bank", "Modal sosial menghambat terjadinya inovasi teknologi", "Modal sosial hanya berlaku pada masyarakat feodal kuno"], a: 0, exp: "HOTS: Masyarakat dengan tingkat kepercayaan sosial tinggi lebih mudah menyelesaikan masalah bersama secara gotong royong." },
+                { q: "Terjadinya 'cultural lag' (ketertinggalan budaya) dalam masyarakat digital saat ini paling tepat dicontohkan oleh situasi...", o: ["Kemajuan pesat teknologi kecerdasan buatan (AI) dan media sosial yang belum diimbangi oleh kesiapan etika digital serta regulasi hukum yang memadai", "Masyarakat pedesaan yang menolak penggunaan listrik PLN", "Generasi muda yang fasih menggunakan dua bahasa asing", "Pertumbuhan jumlah sekolah kejuruan di kota besar"], a: 0, exp: "HOTS: Menurut William F. Ogburn, cultural lag terjadi ketika budaya material (teknologi) berkembang jauh lebih cepat daripada budaya non-material (nilai, norma, hukum)." },
+                { q: "Dampak paradoks dari media sosial terhadap interaksi sosial generasi muda dalam perspektif sosiologi adalah...", o: ["Meningkatkan konektivitas jarak jauh secara masif sekaligus berpotensi memperlemah kualitas interaksi tatap muka langsung dan memicu isolasi sosial", "Menghapuskan seluruh bentuk perundungan di sekolah", "Membuat semua pengguna memiliki pendapatan yang sama", "Menghentikan seluruh proses globalisasi budaya"], a: 0, exp: "HOTS: Hiperkonektivitas digital tidak selalu berbanding lurus dengan kedekatan emosional dan kohesi sosial yang mendalam." }
+            ]
+        };
+
+        // Fungsi Generator 50 Soal per Rumpun Sesuai Level Kesulitan
+        // Easy hanya mengambil baseSeeds, Medium hanya mediumSeeds, Hard hanya hardSeeds
+        // Fungsi acak (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Fokus materi berdasarkan jenjang kelas SMP
+        const gradeFocus = {
+            'VII (Tujuh)': {
+                sejarah: 'Masa Praaksara & Kerajaan Hindu-Buddha-Islam',
+                ekonomi: 'Kebutuhan, Kelangkaan & Kegiatan Ekonomi',
+                geografi: 'Kondisi Geografis & Interaksi Ruang Indonesia',
+                sosiologi: 'Interaksi Sosial & Lembaga Sosial'
+            },
+            'VIII (Delapan)': {
+                sejarah: 'Kedatangan Bangsa Eropa & Pergerakan Nasional',
+                ekonomi: 'Keunggulan Ekonomi, Pelaku & Perdagangan',
+                geografi: 'Negara-Negara ASEAN & Mobilitas Keruangan',
+                sosiologi: 'Mobilitas Sosial, Pluralitas & Konflik'
+            },
+            'IX (Sembilan)': {
+                sejarah: 'Kemerdekaan, Orde Baru & Reformasi',
+                ekonomi: 'Ekonomi Kreatif, Inflasi & Perdagangan Internasional',
+                geografi: 'Benua-Benua Dunia & Dinamika Global',
+                sosiologi: 'Perubahan Sosial & Globalisasi'
+            }
+        };
+
+        // Fungsi Generator 50 Soal per Rumpun Sesuai Level Kesulitan & Jenjang Kelas (Acak)
+        function buildQuestionBank(category, difficulty, studentClass) {
+            let sourceSeeds = baseSeeds[category];
+            let levelLabel = 'Dasar';
+
+            if (difficulty === 'medium') {
+                sourceSeeds = mediumSeeds[category];
+                levelLabel = 'Analisis';
+            } else if (difficulty === 'hard') {
+                sourceSeeds = hardSeeds[category];
+                levelLabel = 'HOTS OSN';
+            }
+
+            const focusLabel = (gradeFocus[studentClass] && gradeFocus[studentClass][category]) || 'Materi IPS SMP';
+            const shuffledSeeds = shuffleArray(sourceSeeds);
+            const questions = [];
+
+            for (let i = 0; i < 50; i++) {
+                const seed = shuffledSeeds[i % shuffledSeeds.length];
+                let qText = seed.q;
+                let expText = seed.exp;
+
+                // Beri konteks jenjang kelas & paket yang berbeda
+                const paket = Math.floor(i / shuffledSeeds.length) + 1;
+                const prefixTag = `[Kelas ${studentClass.split(' ')[0]} • ${focusLabel}] `;
+                qText = paket > 1 ? `${prefixTag}(Paket ${paket}) ${seed.q}` : `${prefixTag}${seed.q}`;
+
+                // Acak urutan pilihan jawaban (A, B, C, D) sambil menjaga kunci jawaban tetap akurat
+                const correctText = seed.o[seed.a];
+                const shuffledOptions = shuffleArray(seed.o);
+                const newAnswerIdx = shuffledOptions.indexOf(correctText);
+
+                questions.push({
+                    id: i + 1,
+                    question: qText,
+                    options: shuffledOptions,
+                    answer: newAnswerIdx,
+                    explanation: expText,
+                    level: levelLabel,
+                    gradeFocus: focusLabel
+                });
+            }
+            return shuffleArray(questions);
+        }
+
+        // Kamus Pengertian Istilah & Konsep IPS (untuk menjelaskan arti setiap opsi A, B, C, D)
+        const optionGlossary = {
+            // Geografi & Kependudukan
+            "urbanisasi": "Perpindahan penduduk dari desa ke kota untuk mencari pekerjaan atau penghidupan yang lebih baik.",
+            "transmigrasi": "Perpindahan penduduk dari daerah yang padat penduduknya ke daerah yang jarang penduduknya di dalam satu negara.",
+            "emigrasi": "Perpindahan penduduk dari dalam negeri ke luar negeri untuk menetap.",
+            "imigrasi": "Perpindahan penduduk dari luar negeri masuk ke dalam suatu negara untuk menetap.",
+            "garis wallace": "Garis khayal yang memisahkan fauna tipe Asiatis (Indonesia Barat) dengan fauna tipe Peralihan (Indonesia Tengah).",
+            "garis weber": "Garis khayal yang memisahkan fauna tipe Peralihan (Indonesia Tengah) dengan fauna tipe Australis (Indonesia Timur).",
+            "garis lydekker": "Garis batas di sisi timur Paparan Sahul yang membatasi wilayah fauna Australia.",
+            "garis khatulistiwa": "Garis lintang 0° yang membagi bumi menjadi belahan bumi utara dan selatan.",
+            "troposfer": "Lapisan atmosfer paling bawah (0–12 km) tempat terjadinya cuaca seperti hujan, angin, dan awan.",
+            "stratosfer": "Lapisan atmosfer kedua yang mengandung lapisan ozon (O₃) pelindung bumi dari sinar ultraviolet.",
+            "mesosfer": "Lapisan atmosfer ketiga yang berfungsi membakar meteor yang jatuh ke bumi.",
+            "termosfer": "Lapisan atmosfer tempat terjadinya aurora dan pemantulan gelombang radio (ionosfer).",
+            "divergen": "Pergerakan dua lempeng tektonik yang saling menjauh sehingga membentuk celah/punggung samudra.",
+            "konvergen": "Pergerakan dua lempeng tektonik yang saling bertumbukan atau mendekat.",
+            "transform": "Pergerakan dua lempeng tektonik yang saling bergesekan mendatar berlawanan arah.",
+            "subduksi": "Menyusupnya lempeng samudra yang lebih berat ke bawah lempeng benua.",
+            "skala peta": "Perbandingan jarak pada peta dengan jarak sebenarnya di permukaan bumi.",
+            "legenda": "Keterangan simbol-simbol yang terdapat pada peta agar mudah dibaca.",
+            "orientasi": "Petunjuk arah mata angin pada peta (biasanya mengarah ke utara).",
+            "inset": "Peta kecil tambahan yang disisipkan untuk memperjelas lokasi daerah yang dipetakan.",
+            // Ekonomi
+            "ilmu ekonomi": "Ilmu yang mempelajari cara manusia memenuhi kebutuhan tak terbatas dengan sumber daya terbatas.",
+            "substitusi": "Barang pengganti yang dapat menggantikan fungsi barang lain (contoh: teh menggantikan kopi).",
+            "komplementer": "Barang pelengkap yang penggunaannya saling melengkapi barang lain (contoh: kopi dan gula).",
+            "inflasi": "Kenaikan harga barang dan jasa secara umum dan terus-menerus dalam periode tertentu.",
+            "deflasi": "Penurunan harga barang dan jasa secara umum yang terjadi terus-menerus.",
+            "devaluasi": "Kebijakan pemerintah menurunkan nilai mata uang dalam negeri terhadap mata uang asing secara sengaja.",
+            "stagflasi": "Kondisi ekonomi yang sulit di mana inflasi tinggi terjadi bersamaan dengan pertumbuhan ekonomi lambat/pengangguran tinggi.",
+            "monopoli": "Pasar di mana hanya terdapat satu penjual yang menguasai seluruh penawaran barang/jasa.",
+            "oligopoli": "Pasar di mana hanya terdapat beberapa penjual besar yang mendominasi pasar.",
+            "monopsoni": "Pasar di mana hanya terdapat satu pembeli yang menguasai seluruh permintaan barang.",
+            "biaya peluang": "Nilai alternatif terbaik yang dikorbankan karena memilih suatu pilihan lain.",
+            "distribusi": "Kegiatan menyalurkan barang atau jasa dari produsen kepada konsumen.",
+            "produksi": "Kegiatan menciptakan atau menambah nilai guna suatu barang dan jasa.",
+            "konsumsi": "Kegiatan menggunakan atau menghabiskan nilai guna suatu barang dan jasa.",
+            "investasi": "Penanaman modal untuk memperoleh keuntungan di masa depan.",
+            "kuota impor": "Pembatasan jumlah barang tertentu yang boleh diimpor dari luar negeri.",
+            "subsidi": "Bantuan keuangan dari pemerintah kepada produsen atau konsumen agar harga lebih terjangkau.",
+            "dumping": "Kebijakan menjual barang di luar negeri lebih murah daripada harga di dalam negeri.",
+            "embargo": "Larangan resmi pemerintah terhadap perdagangan dengan negara tertentu.",
+            "proteksi": "Kebijakan perlindungan terhadap industri dalam negeri dari persaingan barang impor.",
+            "barter": "Sistem pertukaran barang dengan barang tanpa menggunakan uang.",
+            // Sosiologi
+            "identifikasi": "Kecenderungan seseorang untuk menjadi sama persis dengan pihak/tokoh lain yang diidolakan.",
+            "imitasi": "Tindakan meniru sikap, perilaku, atau penampilan orang lain secara sepintas.",
+            "sugesti": "Pengaruh pandangan atau sikap dari seseorang kepada orang lain sehingga diterima tanpa berpikir panjang.",
+            "simpati": "Perasaan tertarik kepada orang lain sehingga mampu merasakan keadaan yang dialami orang tersebut.",
+            "stratifikasi sosial": "Pengelompokan masyarakat ke dalam kelas-kelas secara bertingkat (atas, menengah, bawah).",
+            "diferensiasi sosial": "Pengelompokan masyarakat secara mendatar/setara (berdasarkan ras, suku, agama, profesi).",
+            "integrasi sosial": "Proses penyatuan berbagai unsur yang berbeda dalam masyarakat hingga tercipta keserasian.",
+            "arbitrase": "Penyelesaian konflik melalui pihak ketiga yang netral dan keputusannya bersifat mengikat.",
+            "mediasi": "Penyelesaian konflik dengan bantuan pihak ketiga sebagai penengah yang keputusannya tidak mengikat.",
+            "konsiliasi": "Upaya mempertemukan keinginan pihak yang berselisih agar tercapai kesepakatan bersama.",
+            "koersi": "Penyelesaian konflik melalui paksaan atau tekanan (secara fisik maupun psikologis).",
+            "akulturasi": "Perpaduan dua kebudayaan berbeda yang menghasilkan budaya baru tanpa menghilangkan ciri asli masing-masing.",
+            "asimilasi": "Pembauran dua kebudayaan yang berbeda hingga lambat laun menghilangkan ciri khas budaya asli.",
+            "difusi": "Proses penyebaran unsur-unsur kebudayaan dari satu masyarakat ke masyarakat lain.",
+            "etnosentrisme": "Sikap menilai kebudayaan lain menggunakan ukuran atau standar kebudayaan sendiri.",
+            "primordialisme": "Sikap memegang teguh ikatan asal-usul (suku, ras, agama, daerah) sejak lahir.",
+            "multikulturalisme": "Pandangan yang menghargai keberagaman dan kesetaraan budaya dalam masyarakat.",
+            "sosialisasi": "Proses belajar individu untuk mengenal dan menghayati nilai serta norma masyarakat.",
+            // Sejarah
+            "kutai": "Kerajaan Hindu tertua di Indonesia (abad ke-4 M) yang terletak di Kalimantan Timur.",
+            "tarumanegara": "Kerajaan Hindu tertua di Pulau Jawa yang terletak di Jawa Barat (Raja Purnawarman).",
+            "majapahit": "Kerajaan Hindu-Buddha terbesar di Jawa Timur yang mencapai puncak kejayaan pada masa Hayam Wuruk & Gajah Mada.",
+            "sriwijaya": "Kerajaan Buddha maritim besar di Sumatra yang menguasai jalur perdagangan Selat Malaka.",
+            "budi utomo": "Organisasi pergerakan nasional pertama di Indonesia yang berdiri 20 Mei 1908 (Hari Kebangkitan Nasional).",
+            "sarekat islam": "Organisasi massa yang berawal dari Sarekat Dagang Islam untuk melindungi pedagang pribumi.",
+            "indische partij": "Partai politik pertama yang secara tegas menuntut kemerdekaan Hindia (didirikan Tiga Serangkai).",
+            "samudera pasai": "Kerajaan Islam pertama di Indonesia yang terletak di pesisir utara Aceh."
+        };
+
+        function getOptionDefinition(optText) {
+            const lower = optText.toLowerCase();
+            for (const key in optionGlossary) {
+                if (lower.includes(key)) {
+                    return optionGlossary[key];
+                }
+            }
+            return null;
+        }
+
+        // ==========================================
+        // 3. STATE APLIKASI
+        // ==========================================
+        let state = {
+            studentName: '',
+            studentClass: '',
+            category: 'sejarah',
+            difficulty: 'easy',
+            questions: [],
+            userAnswers: new Array(50).fill(null),
+            currentIndex: 0,
+            timerInterval: null,
+            secondsElapsed: 0
+        };
+
+        const categoryNames = {
+            sejarah: 'Sejarah',
+            ekonomi: 'Ekonomi',
+            geografi: 'Geografi',
+            sosiologi: 'Sosiologi'
+        };
+
+        // ==========================================
+        // 4. LOGIKA UTAMA & NAVIGASI
+        // ==========================================
+        function handleStart(e) {
+            e.preventDefault();
+            playSFX('click');
+
+            state.studentName = document.getElementById('studentName').value.trim();
+            state.studentClass = document.getElementById('studentClass').value;
+            state.difficulty = document.querySelector('input[name="difficulty"]:checked').value;
+            state.category = document.querySelector('input[name="category"]:checked').value;
+            state.questions = buildQuestionBank(state.category, state.difficulty, state.studentClass);
+            state.userAnswers = new Array(50).fill(null);
+            state.currentIndex = 0;
+            state.secondsElapsed = 0;
+
+            // Update Header Badge
+            document.getElementById('badgeName').textContent = state.studentName;
+            document.getElementById('badgeClass').textContent = state.studentClass;
+            document.getElementById('studentBadge').classList.remove('hidden');
+
+            // Update Quiz Badges
+            document.getElementById('quizCategoryBadge').textContent = categoryNames[state.category];
+            const diffBadge = document.getElementById('quizDifficultyBadge');
+            diffBadge.textContent = state.difficulty.toUpperCase();
+            diffBadge.className = "px-3 py-1 rounded-lg font-bold text-xs uppercase tracking-wider " +
+                (state.difficulty === 'easy' ? 'bg-emerald-100 text-emerald-700' :
+                 state.difficulty === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700');
+
+            // Switch View
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('quizSection').classList.remove('hidden');
+
+            startTimer();
+            renderPalette();
+            renderQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                state.secondsElapsed++;
+                const mins = String(Math.floor(state.secondsElapsed / 60)).padStart(2, '0');
+                const secs = String(state.secondsElapsed % 60).padStart(2, '0');
+                document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const q = state.questions[state.currentIndex];
+            document.getElementById('currentQuestionNum').textContent = state.currentIndex + 1;
+            document.getElementById('questionLevelTag').textContent = `Level: ${q.level}`;
+            document.getElementById('questionText').textContent = `${state.currentIndex + 1}. ${q.question}`;
+
+            const progressPercent = ((state.currentIndex + 1) / state.questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = state.userAnswers[state.currentIndex] === idx;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectAnswer(idx);
+                btn.className = `option-btn w-full text-left p-4 rounded-2xl border-2 flex items-center gap-4 text-sm sm:text-base font-medium transition ${
+                    isSelected
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900 shadow-sm'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-slate-50'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+                        isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                    }">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('prevBtn').disabled = state.currentIndex === 0;
+            document.getElementById('nextBtn').textContent = state.currentIndex === 49 ? 'Lihat Hasil' : 'Berikutnya';
+            if (state.currentIndex === 49) {
+                document.getElementById('nextBtn').innerHTML = `Lihat Hasil <i class="fa-solid fa-check"></i>`;
+            } else {
+                document.getElementById('nextBtn').innerHTML = `Berikutnya <i class="fa-solid fa-chevron-right"></i>`;
+            }
+
+            updatePaletteActive();
+        }
+
+        function selectAnswer(optionIdx) {
+            playSFX('click');
+            state.userAnswers[state.currentIndex] = optionIdx;
+            renderQuestion();
+            updateAnsweredCount();
+        }
+
+        function prevQuestion() {
+            if (state.currentIndex > 0) {
+                playSFX('click');
+                state.currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            playSFX('click');
+            if (state.currentIndex < state.questions.length - 1) {
+                state.currentIndex++;
+                renderQuestion();
+            } else {
+                confirmFinish();
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            playSFX('click');
+            state.currentIndex = idx;
+            renderQuestion();
+        }
+
+        function renderPalette() {
+            const palette = document.getElementById('questionPalette');
+            palette.innerHTML = '';
+            for (let i = 0; i < 50; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `pal-${i}`;
+                btn.textContent = i + 1;
+                btn.onclick = () => jumpToQuestion(i);
+                btn.className = "w-full aspect-square rounded-lg text-xs font-bold border transition bg-slate-100 border-slate-200 text-slate-600 hover:bg-indigo-50";
+                palette.appendChild(btn);
+            }
+            updateAnsweredCount();
+        }
+
+        function updatePaletteActive() {
+            for (let i = 0; i < 50; i++) {
+                const btn = document.getElementById(`pal-${i}`);
+                if (!btn) continue;
+                const answered = state.userAnswers[i] !== null;
+                const current = i === state.currentIndex;
+
+                if (current) {
+                    btn.className = "w-full aspect-square rounded-lg text-xs font-bold border-2 border-indigo-600 ring-2 ring-indigo-200 transition " +
+                        (answered ? "bg-indigo-600 text-white" : "bg-white text-indigo-700");
+                } else if (answered) {
+                    btn.className = "w-full aspect-square rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white transition";
+                } else {
+                    btn.className = "w-full aspect-square rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 text-slate-600 hover:bg-indigo-50 transition";
+                }
+            }
+        }
+
+        function updateAnsweredCount() {
+            const count = state.userAnswers.filter(a => a !== null).length;
+            document.getElementById('answeredCount').textContent = `${count}/50`;
+        }
+
+        function confirmFinish() {
+            const unanswered = state.userAnswers.filter(a => a === null).length;
+            const modalText = document.getElementById('confirmModalText');
+            if (unanswered > 0) {
+                modalText.textContent = `Anda masih memiliki ${unanswered} soal yang belum dijawab. Yakin ingin menyelesaikan dan melihat nilai?`;
+            } else {
+                modalText.textContent = "Semua 50 soal sudah terjawab! Klik 'Ya, Selesai' untuk melihat nilai dan pembahasan.";
+            }
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        function finishQuiz() {
+            closeConfirmModal();
+            clearInterval(state.timerInterval);
+            playSFX('finish');
+
+            let correct = 0;
+            let wrong = 0;
+            let empty = 0;
+
+            state.questions.forEach((q, idx) => {
+                const ans = state.userAnswers[idx];
+                if (ans === null) empty++;
+                else if (ans === q.answer) correct++;
+                else wrong++;
+            });
+
+            const score = correct * 2; // 1 soal = 2 poin
+
+            document.getElementById('resultStudentInfo').textContent = `${state.studentName} • ${state.studentClass} • ${categoryNames[state.category]} (${state.difficulty.toUpperCase()})`;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('wrongCount').textContent = wrong;
+            document.getElementById('emptyCount').textContent = empty;
+
+            const feedback = document.getElementById('resultFeedback');
+            if (score >= 86) {
+                feedback.textContent = "Predikat: Medali Emas / Sangat Memuaskan!";
+                feedback.className = "mt-6 inline-block px-5 py-2.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800";
+            } else if (score >= 70) {
+                feedback.textContent = "Predikat: Medali Perak / Bagus Sekali!";
+                feedback.className = "mt-6 inline-block px-5 py-2.5 rounded-full text-sm font-bold bg-sky-100 text-sky-800";
+            } else if (score >= 50) {
+                feedback.textContent = "Predikat: Medali Perunggu / Terus Berlatih!";
+                feedback.className = "mt-6 inline-block px-5 py-2.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800";
+            } else {
+                feedback.textContent = "Predikat: Semangat! Pelajari Pembahasan di Bawah.";
+                feedback.className = "mt-6 inline-block px-5 py-2.5 rounded-full text-sm font-bold bg-rose-100 text-rose-800";
+            }
+
+            document.getElementById('discussionBadge').textContent = `${categoryNames[state.category]} - ${state.difficulty.toUpperCase()}`;
+            renderDiscussion();
+
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderDiscussion() {
+            const list = document.getElementById('discussionList');
+            list.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            state.questions.forEach((q, idx) => {
+                const userAns = state.userAnswers[idx];
+                const isCorrect = userAns === q.answer;
+                const isEmpty = userAns === null;
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border ${
+                    isCorrect ? 'bg-emerald-50/40 border-emerald-200' :
+                    isEmpty ? 'bg-slate-50 border-slate-200' : 'bg-rose-50/40 border-rose-200'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <h4 class="font-bold text-sm sm:text-base text-slate-800">${idx + 1}. ${q.question}</h4>
+                        <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase ${
+                            isCorrect ? 'bg-emerald-100 text-emerald-700' :
+                            isEmpty ? 'bg-slate-200 text-slate-600' : 'bg-rose-100 text-rose-700'
+                        }">
+                            ${isCorrect ? 'Benar (+2)' : isEmpty ? 'Kosong (0)' : 'Salah (0)'}
+                        </span>
+                    </div>
+                    <div class="text-xs sm:text-sm space-y-1 mb-3 text-slate-700">
+                        <div>Jawaban Kamu: <span class="font-semibold ${isCorrect ? 'text-emerald-700' : isEmpty ? 'text-slate-500' : 'text-rose-700'}">
+                            ${isEmpty ? 'Tidak dijawab' : `${letters[userAns]}. ${q.options[userAns]}`}
+                        </span></div>
+                        <div>Jawaban Benar: <span class="font-bold text-emerald-700">${letters[q.answer]}. ${q.options[q.answer]}</span></div>
+                    </div>
+                    <div class="bg-white/95 p-4 rounded-xl border border-indigo-100 text-xs sm:text-sm text-slate-700 space-y-2 shadow-sm">
+                        <div class="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-100">
+                            <span class="font-bold text-indigo-700"><i class="fa-solid fa-book-open-reader mr-1"></i> Pembahasan Lengkap</span>
+                            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 text-[11px] font-semibold">Rumpun: ${categoryNames[state.category]}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-semibold">Level: ${q.level}</span>
+                        </div>
+                        <p class="leading-relaxed">
+                            <span class="font-bold text-slate-800">Penjelasan & Konsep Kunci:</span> ${q.explanation}
+                        </p>
+                        <div class="mt-2 pt-2 border-t border-slate-100">
+                            <p class="font-bold text-slate-800 mb-1.5 text-[11px] sm:text-xs">
+                                <i class="fa-solid fa-list-check text-indigo-500 mr-1"></i> Analisis & Penjelasan Setiap Pilihan (A–D):
+                            </p>
+                            <ul class="space-y-1.5 text-[11px] sm:text-xs">
+                                ${q.options.map((optText, oIdx) => {
+                                    const isAns = oIdx === q.answer;
+                                    const isUserPick = oIdx === userAns;
+                                    const defText = getOptionDefinition(optText);
+                                    return `<li class="p-2.5 rounded-lg border ${
+                                        isAns ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' :
+                                        isUserPick ? 'bg-rose-50/70 border-rose-200 text-rose-900' :
+                                        'bg-slate-50 border-slate-200 text-slate-600'
+                                    }">
+                                        <span class="font-bold">${letters[oIdx]}. ${optText}</span>
+                                        ${isAns
+                                            ? ' <span class="font-semibold text-emerald-700">(Jawaban Benar)</span>'
+                                            : ' <span class="font-semibold text-slate-500">(Kurang Tepat)</span>'
+                                        }
+                                        <div class="mt-0.5 text-slate-700 leading-relaxed">
+                                            ${defText
+                                                ? `<strong>Pengertian:</strong> ${defText}`
+                                                : (isAns
+                                                    ? 'Merupakan pernyataan/konsep yang paling tepat sesuai konteks soal di atas.'
+                                                    : 'Bukan jawaban yang dimaksud pada soal ini; perhatikan kata kunci pada penjelasan utama di atas untuk membedakannya.')
+                                            }
+                                        </div>
+                                    </li>`;
+                                }).join('')}
+                            </ul>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed">
+                            <span class="font-bold text-emerald-700"><i class="fa-solid fa-check-circle mr-1"></i> Evaluasi Kamu:</span>
+                            ${!isCorrect && !isEmpty ? ` Jawaban kamu (${letters[userAns]}) kurang tepat sehingga perlu meninjau kembali poin kunci di atas.` : isEmpty ? ' Soal ini belum sempat dijawab, pastikan untuk membagi waktu dengan baik saat simulasi.' : ' Kerja bagus! Pertahankan ketelitianmu.'}
+                        </p>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function resetApp() {
+            playSFX('click');
+            clearInterval(state.timerInterval);
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
